@@ -37,6 +37,10 @@ DataMed IPS es el backend centralizado para un sistema de gestión de centros m�
   - Reasignar (médico y/u horario, misma especialidad) y cancelar con motivo: personal siempre; el paciente solo sus citas y con al menos 2 h de anticipación (`app.citas.horas-minimas-cambio-paciente`).
   - El médico asignado marca la cita como `ATENDIDA` cuando llega la hora. Disponibilidad de bloques libres por médico y día.
   - Evento RabbitMQ `datamed.cita.registrada`. Sin permiso sobre una cita → `403`.
+- **Historia Clínica (`HistoriaClinica`):**
+  - El médico asignado registra el acto médico de su cita cuando llega la hora (motivo de consulta, examen físico, diagnóstico con código CIE-10 opcional, tratamiento, observaciones); la cita pasa a `ATENDIDA`. Un registro por cita.
+  - Los registros **no se editan ni se borran**: las correcciones se hacen con **notas aclaratorias** fechadas del médico autor.
+  - Confidencialidad: solo el paciente (su propia historia) y los médicos que lo tienen o tuvieron agendado ven el contenido clínico. `ADMIN` y `RECEPCIONISTA` no tienen acceso. No se publican datos clínicos en RabbitMQ.
 - **Infraestructura y Documentación:**
   - Persistencia remota en **PostgreSQL (Supabase)** vía Session Pooler.
   - Documentación interactiva con **OpenAPI 3 / Swagger UI** (soporte Bearer JWT).
@@ -44,7 +48,6 @@ DataMed IPS es el backend centralizado para un sistema de gestión de centros m�
 
 ### Próximos Módulos / Roadmap (Pendiente)
 
-- **Módulo de Atención e Historia Clínica:** Registro del acto médico (motivo de consulta, diagnóstico y tratamiento) exclusivo para rol `MEDICO`.
 - **Módulo de Incapacidades y Órdenes Médicas:** Emisión de certificados (CIE-10) y órdenes médicas asociadas a la historia clínica.
 
 ---
@@ -202,6 +205,14 @@ Una vez iniciado el servidor, accede a la interfaz gráfica interactiva en tu na
     - Cancelar: `PATCH /api/v1/citas/{id}/cancelar` con `{"motivo": "..."}`.
     - El médico ve su agenda en `GET /api/v1/citas/mias?fecha=...` y marca `PATCH /api/v1/citas/{id}/atender`.
     - Agenda del día para recepción: `GET /api/v1/citas?fecha=2026-12-01&medicoId=1`.
+12. **Historia clínica (`/api/v1/historia-clinica`):**
+    - Cuando llega la hora de la cita, el médico asignado registra la atención (`POST /api/v1/historia-clinica/citas/{citaId}`); la cita queda `ATENDIDA`:
+      ```json
+      {"motivoConsulta": "Cefalea de 3 días", "examenFisico": "Sin hallazgos", "diagnostico": "Migraña sin aura",
+       "codigoCie10": "G43.0", "tratamiento": "Acetaminofén 500 mg c/8h", "observaciones": "Control en 1 mes"}
+      ```
+    - Corregir o ampliar: `POST /api/v1/historia-clinica/{id}/notas` con `{"contenido": "..."}` (solo el médico autor).
+    - El médico consulta `GET /api/v1/historia-clinica/pacientes/{pacienteId}`; el paciente, `GET /api/v1/historia-clinica/mia`.
 
 ---
 
