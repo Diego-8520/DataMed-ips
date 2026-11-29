@@ -41,6 +41,23 @@ class RabbitMqAdaptersTest {
     }
 
     @Test
+    void publicarPacienteUsaSuRoutingKey() {
+        RegistroCreadoEvento evento = new RegistroCreadoEvento(
+                RegistroCreadoEvento.TipoRegistro.PACIENTE,
+                10L,
+                "CC-123",
+                "Ana Pérez",
+                Instant.now());
+
+        new RabbitMqEventoRegistroAdapter(rabbitTemplate).publicar(evento);
+
+        verify(rabbitTemplate).convertAndSend(
+                RabbitMqConfig.EVENTOS_EXCHANGE,
+                RabbitMqConfig.PACIENTE_REGISTRADO_KEY,
+                evento);
+    }
+
+    @Test
     void publicarEpsUsaSuRoutingKey() {
         RegistroCreadoEvento evento = new RegistroCreadoEvento(
                 RegistroCreadoEvento.TipoRegistro.EPS,

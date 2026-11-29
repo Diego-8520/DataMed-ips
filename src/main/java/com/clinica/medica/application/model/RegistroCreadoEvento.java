@@ -11,6 +11,7 @@ public record RegistroCreadoEvento(
 
     public enum TipoRegistro {
         USUARIO,
-        EPS
+        EPS,
+        PACIENTE
     }
 }
