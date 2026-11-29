@@ -58,4 +58,18 @@ class PacienteTest {
     void nombreCompletoUneNombresYApellidos() {
         assertEquals("Ana Pérez", paciente(null, null, true).nombreCompleto());
     }
+
+    @Test
+    void textosDeIdentidadSeRecortan() {
+        Paciente p = new Paciente(1L, TipoDocumento.CC, " 1020 ", "  Ana ", " Pérez  ",
+                LocalDate.of(1990, 5, 10), null, null, null, 3L, null, null, true);
+        assertEquals("1020", p.numeroDocumento());
+        assertEquals("Ana", p.nombres());
+        assertEquals("Pérez", p.apellidos());
+    }
+
+    @Test
+    void desactivadoLiberaElUsuarioVinculado() {
+        assertNull(paciente(null, null, true).conUsuario(9L).desactivado().usuarioId());
+    }
 }

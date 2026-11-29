@@ -15,7 +15,7 @@ public class UsuarioPersistenceAdapter implements UsuarioRepositoryPort {
 
     @Override
     public boolean existePorEmail(String email) {
-        return repository.existsByEmail(email);
+        return repository.existsByEmailIgnoreCase(email);
     }
 
     @Override

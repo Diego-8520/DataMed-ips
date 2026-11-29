@@ -23,7 +23,7 @@ class UsuarioPersistenceAdapterTest {
 
     @Test
     void existePorEmailDelegaAlRepositorio() {
-        when(repository.existsByEmail("persona@datamed.test")).thenReturn(true);
+        when(repository.existsByEmailIgnoreCase("persona@datamed.test")).thenReturn(true);
 
         assertEquals(true, adapter.existePorEmail("persona@datamed.test"));
     }

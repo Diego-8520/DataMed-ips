@@ -22,6 +22,9 @@ public record Paciente(
         activo = activo == null || activo;
         estadoAfiliacion = estadoAfiliacion == null ? EstadoAfiliacion.ACTIVO : estadoAfiliacion;
         email = normalizarEmail(email);
+        numeroDocumento = recortar(numeroDocumento);
+        nombres = recortar(nombres);
+        apellidos = recortar(apellidos);
     }
 
     public static String normalizarEmail(String email) {
@@ -29,6 +32,10 @@ public record Paciente(
             return null;
         }
         return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private static String recortar(String valor) {
+        return valor == null ? null : valor.trim();
     }
 
     public Paciente conUsuario(Long nuevoUsuarioId) {
@@ -43,7 +50,7 @@ public record Paciente(
 
     public Paciente desactivado() {
         return new Paciente(id, tipoDocumento, numeroDocumento, nombres, apellidos, fechaNacimiento,
-                telefono, direccion, email, epsId, usuarioId, estadoAfiliacion, false);
+                telefono, direccion, email, epsId, null, estadoAfiliacion, false);
     }
 
     public String nombreCompleto() {

@@ -31,7 +31,8 @@ public class UsuarioService implements RegistrarUsuarioUseCase {
 
     @Override
     @Transactional
-    public Usuario registrar(String email, String passwordHash) {
+    public Usuario registrar(String emailIngresado, String passwordHash) {
+        String email = Paciente.normalizarEmail(emailIngresado);
         if (usuarioRepository.existePorEmail(email)) {
             throw new ReglaNegocioException("El correo ya está registrado");
         }
@@ -39,7 +40,7 @@ public class UsuarioService implements RegistrarUsuarioUseCase {
         Usuario usuario = usuarioRepository.guardar(
                 new Usuario(null, email, passwordHash, Role.PACIENTE, true));
 
-        pacienteRepository.buscarActivoPorEmailSinUsuario(Paciente.normalizarEmail(email))
+        pacienteRepository.buscarActivoPorEmailSinUsuario(email)
                 .ifPresent(paciente -> pacienteRepository.guardar(paciente.conUsuario(usuario.id())));
 
         eventoRegistroPuerto.publicar(new RegistroCreadoEvento(

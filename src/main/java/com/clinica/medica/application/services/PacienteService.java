@@ -142,6 +142,9 @@ public class PacienteService implements PacienteUseCase {
         if (email == null) {
             return null;
         }
-        return usuarioRepository.buscarPorEmail(email).map(Usuario::id).orElse(null);
+        return usuarioRepository.buscarPorEmail(email)
+                .map(Usuario::id)
+                .filter(usuarioId -> repository.buscarActivoPorUsuarioId(usuarioId).isEmpty())
+                .orElse(null);
     }
 }

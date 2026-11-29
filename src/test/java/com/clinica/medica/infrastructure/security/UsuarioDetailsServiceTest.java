@@ -28,7 +28,7 @@ class UsuarioDetailsServiceTest {
 
     @Test
     void cargaUsuarioActivoYAsignaAutoridadDeRol() {
-        when(repository.findByEmailAndActivoTrue("persona@datamed.test"))
+        when(repository.findByEmailIgnoreCaseAndActivoTrue("persona@datamed.test"))
                 .thenReturn(Optional.of(new UsuarioEntity(
                         1L, "persona@datamed.test", "hash", Role.PACIENTE, true)));
 
@@ -43,7 +43,7 @@ class UsuarioDetailsServiceTest {
 
     @Test
     void usuarioNoEncontradoLanzaExcepcion() {
-        when(repository.findByEmailAndActivoTrue("ausente@datamed.test"))
+        when(repository.findByEmailIgnoreCaseAndActivoTrue("ausente@datamed.test"))
                 .thenReturn(Optional.empty());
 
         assertThrows(UsernameNotFoundException.class,

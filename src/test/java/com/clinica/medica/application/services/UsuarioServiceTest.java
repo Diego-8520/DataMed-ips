@@ -97,9 +97,9 @@ class UsuarioServiceTest {
 
     @Test
     void registrarConMayusculasVinculaPaciente() {
-        when(usuarioRepository.existePorEmail("Ana@X.com")).thenReturn(false);
+        when(usuarioRepository.existePorEmail("ana@x.com")).thenReturn(false);
         when(usuarioRepository.guardar(any(Usuario.class)))
-                .thenReturn(new Usuario(7L, "Ana@X.com", "hash", Role.PACIENTE, true));
+                .thenReturn(new Usuario(7L, "ana@x.com", "hash", Role.PACIENTE, true));
         when(pacienteRepository.buscarActivoPorEmailSinUsuario("ana@x.com"))
                 .thenReturn(Optional.of(pacienteSinUsuario()));
 
@@ -118,5 +118,18 @@ class UsuarioServiceTest {
         service.registrar("ana@x.com", "hash");
 
         verify(pacienteRepository, never()).guardar(any());
+    }
+
+    @Test
+    void registrarGuardaCorreoNormalizado() {
+        when(usuarioRepository.existePorEmail("ana@x.com")).thenReturn(false);
+        when(usuarioRepository.guardar(any(Usuario.class)))
+                .thenReturn(new Usuario(7L, "ana@x.com", "hash", Role.PACIENTE, true));
+
+        service.registrar("  Ana@X.com ", "hash");
+
+        ArgumentCaptor<Usuario> captor = ArgumentCaptor.forClass(Usuario.class);
+        verify(usuarioRepository).guardar(captor.capture());
+        assertEquals("ana@x.com", captor.getValue().email());
     }
 }
