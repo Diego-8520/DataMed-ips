@@ -178,6 +178,13 @@ class CitaControllerTest {
     }
 
     @Test
+    void cancelarConMotivoMuyLargoDevuelve400() throws Exception {
+        mockMvc.perform(patch("/api/v1/citas/1/cancelar").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"motivo\":\"" + "x".repeat(256) + "\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void medicoAtiende() throws Exception {
         when(useCase.atender(1L, new Actor("luis@x.com", Role.MEDICO))).thenReturn(cita(EstadoCita.ATENDIDA));
 

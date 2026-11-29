@@ -57,6 +57,16 @@ class HorarioAtencionTest {
     }
 
     @Test
+    void bloquesNoIncluyenUnoQueCruzaMedianoche() {
+        HorarioAtencion nocturno = new HorarioAtencion(EnumSet.of(DayOfWeek.TUESDAY),
+                LocalTime.of(22, 0), LocalTime.of(23, 59), 30);
+        List<LocalDateTime> bloques = nocturno.bloques(LocalDate.of(2026, 12, 1));
+        assertEquals(List.of(LocalDateTime.of(2026, 12, 1, 22, 0), LocalDateTime.of(2026, 12, 1, 22, 30),
+                LocalDateTime.of(2026, 12, 1, 23, 0)), bloques);
+        bloques.forEach(b -> assertDoesNotThrow(() -> nocturno.validar(b)));
+    }
+
+    @Test
     void bloquesDeUnDiaSinAtencionVacio() {
         assertEquals(List.of(), horario.bloques(LocalDate.of(2026, 12, 6)));
     }

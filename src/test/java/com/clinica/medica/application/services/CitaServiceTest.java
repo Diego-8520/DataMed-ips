@@ -269,7 +269,7 @@ class CitaServiceTest {
 
     @Test
     void reasignarPorRecepcionCambiaMedicoYHoraExcluyendoseASiMisma() {
-        when(repository.buscarPorId(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.PROGRAMADA)));
+        when(repository.buscarParaActualizar(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.PROGRAMADA)));
         pacienteValido();
         when(medicoRepository.buscarPorId(8L)).thenReturn(Optional.of(medico(8L, true)));
         guardarDevuelveArgumento();
@@ -285,7 +285,7 @@ class CitaServiceTest {
 
     @Test
     void reasignarSinMedicoConservaElActual() {
-        when(repository.buscarPorId(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.PROGRAMADA)));
+        when(repository.buscarParaActualizar(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.PROGRAMADA)));
         pacienteValido();
         medicoValido();
         guardarDevuelveArgumento();
@@ -297,7 +297,7 @@ class CitaServiceTest {
 
     @Test
     void reasignarCitaCanceladaLanza422() {
-        when(repository.buscarPorId(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.CANCELADA)));
+        when(repository.buscarParaActualizar(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.CANCELADA)));
 
         ReglaNegocioException ex = assertThrows(ReglaNegocioException.class,
                 () -> service.reasignar(1L, null, HORA.plusHours(1), RECEPCION));
@@ -306,7 +306,7 @@ class CitaServiceTest {
 
     @Test
     void pacienteReasignaSuCitaConAnticipacion() {
-        when(repository.buscarPorId(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.PROGRAMADA)));
+        when(repository.buscarParaActualizar(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.PROGRAMADA)));
         anaEsPaciente5();
         pacienteValido();
         medicoValido();
@@ -319,7 +319,7 @@ class CitaServiceTest {
 
     @Test
     void pacienteNoReasignaConMenosDeDosHoras() {
-        when(repository.buscarPorId(1L)).thenReturn(Optional.of(cita(AHORA.plusMinutes(90), EstadoCita.PROGRAMADA)));
+        when(repository.buscarParaActualizar(1L)).thenReturn(Optional.of(cita(AHORA.plusMinutes(90), EstadoCita.PROGRAMADA)));
         anaEsPaciente5();
 
         ReglaNegocioException ex = assertThrows(ReglaNegocioException.class,
@@ -329,7 +329,7 @@ class CitaServiceTest {
 
     @Test
     void pacienteNoReasignaCitaAjena() {
-        when(repository.buscarPorId(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.PROGRAMADA)));
+        when(repository.buscarParaActualizar(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.PROGRAMADA)));
         otroEsPaciente6();
 
         AccesoDenegadoException ex = assertThrows(AccesoDenegadoException.class,
@@ -340,7 +340,7 @@ class CitaServiceTest {
 
     @Test
     void medicoNoReasignaNiCancela() {
-        when(repository.buscarPorId(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.PROGRAMADA)));
+        when(repository.buscarParaActualizar(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.PROGRAMADA)));
 
         assertThrows(AccesoDenegadoException.class, () -> service.reasignar(1L, null, HORA.plusHours(1), DR_LUIS));
         assertThrows(AccesoDenegadoException.class, () -> service.cancelar(1L, "x", DR_LUIS));
@@ -348,7 +348,7 @@ class CitaServiceTest {
 
     @Test
     void reasignarCitaInexistenteLanza404() {
-        when(repository.buscarPorId(1L)).thenReturn(Optional.empty());
+        when(repository.buscarParaActualizar(1L)).thenReturn(Optional.empty());
 
         RecursoNoEncontradoException ex = assertThrows(RecursoNoEncontradoException.class,
                 () -> service.reasignar(1L, null, HORA, RECEPCION));
@@ -359,7 +359,7 @@ class CitaServiceTest {
 
     @Test
     void recepcionCancelaConMotivo() {
-        when(repository.buscarPorId(1L)).thenReturn(Optional.of(cita(AHORA.plusMinutes(30), EstadoCita.PROGRAMADA)));
+        when(repository.buscarParaActualizar(1L)).thenReturn(Optional.of(cita(AHORA.plusMinutes(30), EstadoCita.PROGRAMADA)));
         guardarDevuelveArgumento();
 
         Cita cancelada = service.cancelar(1L, " Paciente enfermo ", RECEPCION);
@@ -377,7 +377,7 @@ class CitaServiceTest {
 
     @Test
     void pacienteCancelaSuCitaConAnticipacion() {
-        when(repository.buscarPorId(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.PROGRAMADA)));
+        when(repository.buscarParaActualizar(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.PROGRAMADA)));
         anaEsPaciente5();
         guardarDevuelveArgumento();
 
@@ -386,7 +386,7 @@ class CitaServiceTest {
 
     @Test
     void pacienteNoCancelaCitaAjena() {
-        when(repository.buscarPorId(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.PROGRAMADA)));
+        when(repository.buscarParaActualizar(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.PROGRAMADA)));
         otroEsPaciente6();
 
         assertThrows(AccesoDenegadoException.class, () -> service.cancelar(1L, "Viaje", OTRO_PACIENTE));
@@ -395,7 +395,7 @@ class CitaServiceTest {
 
     @Test
     void cancelarCitaAtendidaLanza422() {
-        when(repository.buscarPorId(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.ATENDIDA)));
+        when(repository.buscarParaActualizar(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.ATENDIDA)));
 
         assertThrows(ReglaNegocioException.class, () -> service.cancelar(1L, "x", RECEPCION));
     }
@@ -404,7 +404,7 @@ class CitaServiceTest {
 
     @Test
     void medicoAsignadoAtiendeCitaYaIniciada() {
-        when(repository.buscarPorId(1L)).thenReturn(Optional.of(cita(AHORA, EstadoCita.PROGRAMADA)));
+        when(repository.buscarParaActualizar(1L)).thenReturn(Optional.of(cita(AHORA, EstadoCita.PROGRAMADA)));
         luisEsMedico4();
         guardarDevuelveArgumento();
 
@@ -413,7 +413,7 @@ class CitaServiceTest {
 
     @Test
     void atenderAntesDeLaHoraLanza422() {
-        when(repository.buscarPorId(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.PROGRAMADA)));
+        when(repository.buscarParaActualizar(1L)).thenReturn(Optional.of(cita(HORA, EstadoCita.PROGRAMADA)));
         luisEsMedico4();
 
         ReglaNegocioException ex = assertThrows(ReglaNegocioException.class, () -> service.atender(1L, DR_LUIS));
@@ -422,7 +422,7 @@ class CitaServiceTest {
 
     @Test
     void otroMedicoNoAtiende() {
-        when(repository.buscarPorId(1L)).thenReturn(Optional.of(new Cita(1L, 5L, 8L, 2L, AHORA, null, null)));
+        when(repository.buscarParaActualizar(1L)).thenReturn(Optional.of(new Cita(1L, 5L, 8L, 2L, AHORA, null, null)));
         luisEsMedico4();
 
         AccesoDenegadoException ex = assertThrows(AccesoDenegadoException.class, () -> service.atender(1L, DR_LUIS));
@@ -431,7 +431,7 @@ class CitaServiceTest {
 
     @Test
     void recepcionNoAtiende() {
-        when(repository.buscarPorId(1L)).thenReturn(Optional.of(cita(AHORA, EstadoCita.PROGRAMADA)));
+        when(repository.buscarParaActualizar(1L)).thenReturn(Optional.of(cita(AHORA, EstadoCita.PROGRAMADA)));
 
         assertThrows(AccesoDenegadoException.class, () -> service.atender(1L, RECEPCION));
     }

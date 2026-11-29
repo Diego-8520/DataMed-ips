@@ -35,8 +35,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public ApiError conflicto(DataIntegrityViolationException ex) {
-        return error(HttpStatus.CONFLICT, List.of(
-                "La operación entra en conflicto con otro registro (por ejemplo, el horario acaba de ser tomado). Intente de nuevo."));
+        String detalle = String.valueOf(ex.getMostSpecificCause().getMessage());
+        String mensaje = detalle.contains("uk_cita_bloque")
+                ? "El horario acaba de ser tomado por otra reserva. Consulte la disponibilidad e intente con otro bloque."
+                : "La operación entra en conflicto con datos existentes.";
+        return error(HttpStatus.CONFLICT, List.of(mensaje));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

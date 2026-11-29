@@ -74,3 +74,9 @@ Errores: referencias del cuerpo inexistentes o inválidas → 422; `{id}` de rut
 
 ## Pruebas
 Dominio (`HorarioAtencion`, `Cita`), servicio con `Clock` fijo (todas las reglas y permisos), adaptador, mapper, controller con autoridades reales, manejador 403/409, mapeo de restricciones únicas por reflexión.
+
+## Ajustes tras la revisión final
+- Reasignar, cancelar y atender leen la cita con bloqueo de fila (`PESSIMISTIC_WRITE`), así dos cambios simultáneos no se pisan: el segundo espera y ve el estado ya actualizado.
+- No se puede desactivar un médico ni un paciente con citas PROGRAMADAS (422): primero se reasignan o cancelan.
+- El 409 distingue la doble reserva (`uk_cita_bloque_*`) del resto de conflictos de integridad, que reciben un mensaje neutro. El motivo de cancelación admite máximo 255 caracteres (400).
+- `HorarioAtencion.bloques` ya no ofrece un bloque que cruce la medianoche.

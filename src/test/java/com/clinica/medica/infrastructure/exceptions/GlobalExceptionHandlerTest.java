@@ -19,10 +19,18 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void conflictoDeIntegridadDevuelve409SinDetallesInternos() {
-        ApiError error = handler.conflicto(new DataIntegrityViolationException("duplicate key uk_xyz"));
+    void dobleReservaDevuelve409ConMensajeDeHorario() {
+        ApiError error = handler.conflicto(new DataIntegrityViolationException("x",
+                new RuntimeException("duplicate key value violates unique constraint \"uk_cita_bloque_medico\"")));
         assertEquals(409, error.status());
-        assertEquals(List.of("La operación entra en conflicto con otro registro (por ejemplo, el horario acaba de ser tomado). Intente de nuevo."),
+        assertEquals(List.of("El horario acaba de ser tomado por otra reserva. Consulte la disponibilidad e intente con otro bloque."),
                 error.messages());
+    }
+
+    @Test
+    void otrosConflictosDeIntegridadDevuelven409NeutroSinDetallesInternos() {
+        ApiError error = handler.conflicto(new DataIntegrityViolationException("fk_xyz violated"));
+        assertEquals(409, error.status());
+        assertEquals(List.of("La operación entra en conflicto con datos existentes."), error.messages());
     }
 }

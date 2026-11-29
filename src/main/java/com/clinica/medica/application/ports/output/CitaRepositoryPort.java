@@ -9,6 +9,10 @@ import java.util.Optional;
 public interface CitaRepositoryPort {
     Cita guardar(Cita cita);
     Optional<Cita> buscarPorId(Long id);
+    /** Lee la cita bloqueando la fila hasta el fin de la transacción (para cambios de estado). */
+    Optional<Cita> buscarParaActualizar(Long id);
+    boolean existenProgramadasDeMedico(Long medicoId);
+    boolean existenProgramadasDePaciente(Long pacienteId);
     boolean medicoOcupado(Long medicoId, LocalDateTime fechaHora, Long excluirId);
     boolean pacienteOcupado(Long pacienteId, LocalDateTime fechaHora, Long excluirId);
     /** Citas con fechaHora en [desde, hasta), en orden cronológico. */

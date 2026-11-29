@@ -107,6 +107,30 @@ class CitaPersistenceAdapterTest {
     }
 
     @Test
+    void buscarParaActualizarUsaConsultaConBloqueo() {
+        CitaEntity e = new CitaEntity(1L, PAC, MED, ESP, HORA, EstadoCita.PROGRAMADA, null);
+        when(repository.findByIdParaActualizar(1L)).thenReturn(Optional.of(e));
+
+        assertEquals(Optional.of(cita(EstadoCita.PROGRAMADA)), adapter.buscarParaActualizar(1L));
+    }
+
+    @Test
+    void citasProgramadasPorMedicoYPaciente() {
+        when(repository.existsByMedico_IdAndEstado(4L, EstadoCita.PROGRAMADA)).thenReturn(true);
+        when(repository.existsByPaciente_IdAndEstado(5L, EstadoCita.PROGRAMADA)).thenReturn(false);
+
+        assertTrue(adapter.existenProgramadasDeMedico(4L));
+        assertFalse(adapter.existenProgramadasDePaciente(5L));
+    }
+
+    @Test
+    void consultaParaActualizarBloqueaLaFila() throws Exception {
+        var metodo = CitaJpaRepository.class.getMethod("findByIdParaActualizar", Long.class);
+        assertEquals(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE,
+                metodo.getAnnotation(org.springframework.data.jpa.repository.Lock.class).value());
+    }
+
+    @Test
     void consultasMapeanEntidades() {
         CitaEntity e = new CitaEntity(1L, PAC, MED, ESP, HORA, EstadoCita.PROGRAMADA, null);
         LocalDateTime desde = HORA.toLocalDate().atStartOfDay();

@@ -92,7 +92,7 @@ public class CitaService implements CitaUseCase {
     @Override
     @Transactional
     public Cita reasignar(Long id, Long medicoId, LocalDateTime fechaHora, Actor actor) {
-        Cita cita = buscar(id);
+        Cita cita = buscarParaActualizar(id);
         autorizarCambio(cita, actor, "No puede modificar una cita de otro paciente");
         Long nuevoMedico = medicoId == null ? cita.medicoId() : medicoId;
         validarAgendamiento(cita.pacienteId(), nuevoMedico, cita.especialidadId(), fechaHora, cita.id());
@@ -105,7 +105,7 @@ public class CitaService implements CitaUseCase {
         if (motivo == null || motivo.isBlank()) {
             throw new ReglaNegocioException("Debe indicar el motivo de la cancelación");
         }
-        Cita cita = buscar(id);
+        Cita cita = buscarParaActualizar(id);
         autorizarCambio(cita, actor, "No puede cancelar una cita de otro paciente");
         return repository.guardar(cita.cancelar(motivo));
     }
@@ -113,7 +113,7 @@ public class CitaService implements CitaUseCase {
     @Override
     @Transactional
     public Cita atender(Long id, Actor actor) {
-        Cita cita = buscar(id);
+        Cita cita = buscarParaActualizar(id);
         if (actor.rol() != Role.MEDICO || !medicoDe(actor.email()).id().equals(cita.medicoId())) {
             throw new AccesoDenegadoException("Solo el médico asignado puede atender la cita");
         }
@@ -229,6 +229,11 @@ public class CitaService implements CitaUseCase {
         if (cita.estado() != EstadoCita.PROGRAMADA) {
             throw new ReglaNegocioException("Solo se pueden modificar citas programadas");
         }
+    }
+
+    private Cita buscarParaActualizar(Long id) {
+        return repository.buscarParaActualizar(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Cita no encontrada: " + id));
     }
 
     private Cita buscar(Long id) {

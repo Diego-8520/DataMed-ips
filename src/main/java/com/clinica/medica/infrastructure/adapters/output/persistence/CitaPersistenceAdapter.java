@@ -47,6 +47,21 @@ public class CitaPersistenceAdapter implements CitaRepositoryPort {
     }
 
     @Override
+    public Optional<Cita> buscarParaActualizar(Long id) {
+        return repository.findByIdParaActualizar(id).map(CitaPersistenceAdapter::toDomain);
+    }
+
+    @Override
+    public boolean existenProgramadasDeMedico(Long medicoId) {
+        return repository.existsByMedico_IdAndEstado(medicoId, EstadoCita.PROGRAMADA);
+    }
+
+    @Override
+    public boolean existenProgramadasDePaciente(Long pacienteId) {
+        return repository.existsByPaciente_IdAndEstado(pacienteId, EstadoCita.PROGRAMADA);
+    }
+
+    @Override
     public boolean medicoOcupado(Long medicoId, LocalDateTime fechaHora, Long excluirId) {
         return excluirId == null
                 ? repository.existsByMedico_IdAndFechaHoraAndEstadoIn(medicoId, fechaHora, OCUPAN_BLOQUE)

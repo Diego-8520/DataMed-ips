@@ -45,12 +45,17 @@ public record HorarioAtencion(Set<DayOfWeek> dias, LocalTime inicio, LocalTime f
         if (!dias.contains(fecha.getDayOfWeek())) {
             return bloques;
         }
-        for (LocalTime h = inicio; !h.plusMinutes(duracionMinutos).isAfter(fin) && !h.isBefore(inicio);
-                h = h.plusMinutes(duracionMinutos)) {
-            bloques.add(fecha.atTime(h));
-            if (h.plusMinutes(duracionMinutos).isBefore(h)) {
+        LocalTime h = inicio;
+        while (true) {
+            LocalTime siguiente = h.plusMinutes(duracionMinutos);
+            if (siguiente.isBefore(h) || siguiente.isAfter(fin)) {
                 break;
             }
+            bloques.add(fecha.atTime(h));
+            if (siguiente.equals(fin)) {
+                break;
+            }
+            h = siguiente;
         }
         return bloques;
     }

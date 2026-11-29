@@ -50,6 +50,8 @@ class MedicoServiceTest {
     private EspecialidadRepositoryPort especialidadRepository;
     @Mock
     private EventoRegistroPuerto eventoRegistroPuerto;
+    @Mock
+    private com.clinica.medica.application.ports.output.CitaRepositoryPort citaRepository;
 
     @InjectMocks
     private MedicoService service;
@@ -256,6 +258,18 @@ class MedicoServiceTest {
 
         assertFalse(capturarGuardado().activo());
         verify(usuarioRepository).guardar(cuentaMedico.conRol(Role.PACIENTE));
+    }
+
+    @Test
+    void eliminarConCitasProgramadasLanza422() {
+        when(repository.buscarPorId(4L)).thenReturn(Optional.of(medico(4L, "123", "TP-01", Set.of(1L))));
+        when(citaRepository.existenProgramadasDeMedico(4L)).thenReturn(true);
+
+        ReglaNegocioException ex = assertThrows(ReglaNegocioException.class, () -> service.eliminar(4L));
+        assertEquals("El médico tiene citas programadas; reasígnelas o cancélelas antes de desactivarlo",
+                ex.getMessage());
+        verify(repository, never()).guardar(any());
+        verify(usuarioRepository, never()).guardar(any());
     }
 
     // ---------- consultas ----------
