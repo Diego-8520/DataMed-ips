@@ -1,7 +1,9 @@
 package com.clinica.medica.infrastructure.exceptions;
 
+import com.clinica.medica.domain.exceptions.AccesoDenegadoException;
 import com.clinica.medica.domain.exceptions.ReglaNegocioException;
 import com.clinica.medica.domain.exceptions.RecursoNoEncontradoException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -22,6 +24,19 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
     public ApiError businessRule(ReglaNegocioException ex) {
         return error(HttpStatus.UNPROCESSABLE_ENTITY, List.of(ex.getMessage()));
+    }
+
+    @ExceptionHandler(AccesoDenegadoException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ApiError accesoDenegado(AccesoDenegadoException ex) {
+        return error(HttpStatus.FORBIDDEN, List.of(ex.getMessage()));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiError conflicto(DataIntegrityViolationException ex) {
+        return error(HttpStatus.CONFLICT, List.of(
+                "La operación entra en conflicto con otro registro (por ejemplo, el horario acaba de ser tomado). Intente de nuevo."));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
