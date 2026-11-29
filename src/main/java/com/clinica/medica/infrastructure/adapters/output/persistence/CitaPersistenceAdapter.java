@@ -62,6 +62,11 @@ public class CitaPersistenceAdapter implements CitaRepositoryPort {
     }
 
     @Override
+    public boolean existeRelacionMedicoPaciente(Long medicoId, Long pacienteId) {
+        return repository.existsByMedico_IdAndPaciente_IdAndEstadoIn(medicoId, pacienteId, OCUPAN_BLOQUE);
+    }
+
+    @Override
     public boolean medicoOcupado(Long medicoId, LocalDateTime fechaHora, Long excluirId) {
         return excluirId == null
                 ? repository.existsByMedico_IdAndFechaHoraAndEstadoIn(medicoId, fechaHora, OCUPAN_BLOQUE)
