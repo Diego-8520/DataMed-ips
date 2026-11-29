@@ -12,7 +12,7 @@ DataMed IPS es el backend centralizado para un sistema de gestión de centros m�
   - Registro de usuarios con contraseña encriptada (BCrypt).
   - Asignación de roles por defecto (`PACIENTE`).
   - Login y generación/validación de tokens **JWT Bearer**.
-  - Control de acceso por roles (`ADMIN`, `RECEPCIONISTA`, `PACIENTE`).
+  - Control de acceso por roles (`ADMIN`, `RECEPCIONISTA`, `MEDICO`, `PACIENTE`).
 - **Gestión de Convenios EPS (`EPS`):**
   - Creación, actualización y desactivación de EPS (restringido a rol `ADMIN`).
   - Consulta de catálogo optimizada mediante caché con **Redis Cloud**.
@@ -24,6 +24,12 @@ DataMed IPS es el backend centralizado para un sistema de gestión de centros m�
   - Correo opcional y modificable. La ficha se vincula automáticamente a una cuenta solo si **coinciden el correo y el número de documento** (al registrar el paciente o cuando el paciente crea su cuenta). Así, conocer el correo de un paciente no basta para ver su ficha.
   - El rol `PACIENTE` consulta su propia ficha en `GET /api/v1/pacientes/me`.
   - Borrado lógico y evento RabbitMQ `datamed.paciente.registrado` al crear.
+- **Gestión de Médicos y Especialidades (`Medicos`):**
+  - Catálogo de especialidades administrado por `ADMIN`; una especialidad asignada a médicos activos no se puede desactivar.
+  - El médico se registra como usuario normal y el `ADMIN` crea su perfil indicando el correo de esa cuenta: la cuenta pasa a rol `MEDICO` y vuelve a `PACIENTE` si el médico se desactiva. Nunca se asigna el rol `MEDICO` de forma automática.
+  - Documento y tarjeta profesional únicos entre médicos activos; el número de documento no se puede modificar. Al menos una especialidad activa.
+  - Cualquier usuario autenticado lista médicos (filtro `?especialidadId=`); pacientes ven una vista pública sin documento ni teléfono.
+  - El rol `MEDICO` consulta su perfil en `GET /api/v1/medicos/me`. Evento RabbitMQ `datamed.medico.registrado`.
 - **Infraestructura y Documentación:**
   - Persistencia remota en **PostgreSQL (Supabase)** vía Session Pooler.
   - Documentación interactiva con **OpenAPI 3 / Swagger UI** (soporte Bearer JWT).
@@ -31,7 +37,6 @@ DataMed IPS es el backend centralizado para un sistema de gestión de centros m�
 
 ### Próximos Módulos / Roadmap (Pendiente)
 
-- **Módulo de Médicos:** Gestión de profesionales de la salud, especialidades y tarjetas profesionales.
 - **Módulo de Agendamiento de Citas:** Creación, cancelación y reasignación de citas con validación de horarios y convenios EPS.
 - **Módulo de Atención e Historia Clínica:** Registro del acto médico (motivo de consulta, diagnóstico y tratamiento) exclusivo para rol `MEDICO`.
 - **Módulo de Incapacidades y Órdenes Médicas:** Emisión de certificados (CIE-10) y órdenes médicas asociadas a la historia clínica.
@@ -162,6 +167,24 @@ Una vez iniciado el servidor, accede a la interfaz gráfica interactiva en tu na
    {"email": "ana@correo.com", "password": "secreto", "numeroDocumento": "1020304050"}
    ```
    Si el documento no coincide, la cuenta se crea igual pero sin ficha vinculada.
+9. **Especialidades (`/api/v1/especialidades`, escritura con rol `ADMIN`):** `POST {"nombre": "Pediatría"}`; `GET` disponible para cualquier usuario autenticado.
+10. **Médicos (`/api/v1/medicos`):**
+    - El médico crea su cuenta en `/api/v1/auth/register` (sin ficha de paciente asociada).
+    - Un `ADMIN` registra el perfil (`POST /api/v1/medicos`):
+      ```json
+      {
+        "tipoDocumento": "CC",
+        "numeroDocumento": "79123456",
+        "nombres": "Luis",
+        "apellidos": "Gómez",
+        "tarjetaProfesional": "TP-12345",
+        "telefono": "3109876543",
+        "especialidadIds": [1],
+        "emailUsuario": "luis@correo.com"
+      }
+      ```
+    - La cuenta pasa a rol `MEDICO` de inmediato (el rol se lee en cada petición) y el médico consulta `GET /api/v1/medicos/me` con su token.
+    - `GET /api/v1/medicos?especialidadId=1` lista médicos; `PUT`/`DELETE /api/v1/medicos/{id}` con rol `ADMIN`.
 
 ---
 
