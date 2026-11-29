@@ -149,6 +149,18 @@ class PacienteServiceTest {
     }
 
     @Test
+    void crearConCorreoYDocumentoDeCuentaMedicoNoLaVincula() {
+        epsActiva();
+        when(usuarioRepository.buscarPorEmail("ana@x.com"))
+                .thenReturn(Optional.of(new Usuario(9L, "ana@x.com", "h", Role.MEDICO, true, "123")));
+        guardarDevuelveArgumento(10L);
+
+        service.crear(nuevo());
+
+        assertNull(capturarGuardado().usuarioId());
+    }
+
+    @Test
     void crearSinCorreoNoBuscaUsuario() {
         epsActiva();
         guardarDevuelveArgumento(10L);

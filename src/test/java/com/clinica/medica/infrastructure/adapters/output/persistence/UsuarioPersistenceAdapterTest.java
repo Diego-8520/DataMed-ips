@@ -54,6 +54,15 @@ class UsuarioPersistenceAdapterTest {
     }
 
     @Test
+    void buscarPorIdMapea() {
+        when(repository.findById(9L)).thenReturn(java.util.Optional.of(
+                new UsuarioEntity(9L, "a@x.com", "h", Role.MEDICO, true, "1")));
+
+        assertEquals(java.util.Optional.of(new Usuario(9L, "a@x.com", "h", Role.MEDICO, true, "1")),
+                adapter.buscarPorId(9L));
+    }
+
+    @Test
     void guardarMapeaUsuarioEnAmbasDirecciones() {
         Usuario usuario = new Usuario(
                 null, "persona@datamed.test", "hash", Role.PACIENTE, true);

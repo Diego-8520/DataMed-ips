@@ -8,4 +8,5 @@ public interface UsuarioRepositoryPort {
     boolean existePorEmail(String email);
     Usuario guardar(Usuario usuario);
     Optional<Usuario> buscarPorEmail(String email);
+    Optional<Usuario> buscarPorId(Long id);
 }

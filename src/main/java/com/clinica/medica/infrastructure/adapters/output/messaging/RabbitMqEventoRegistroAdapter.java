@@ -20,6 +20,7 @@ public class RabbitMqEventoRegistroAdapter implements EventoRegistroPuerto {
             case USUARIO -> RabbitMqConfig.USUARIO_REGISTRADO_KEY;
             case EPS -> RabbitMqConfig.EPS_REGISTRADA_KEY;
             case PACIENTE -> RabbitMqConfig.PACIENTE_REGISTRADO_KEY;
+            case MEDICO -> RabbitMqConfig.MEDICO_REGISTRADO_KEY;
         };
         rabbitTemplate.convertAndSend(
                 RabbitMqConfig.EVENTOS_EXCHANGE,

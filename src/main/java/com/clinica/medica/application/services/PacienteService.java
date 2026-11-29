@@ -11,6 +11,7 @@ import com.clinica.medica.domain.exceptions.ReglaNegocioException;
 import com.clinica.medica.domain.model.Eps;
 import com.clinica.medica.domain.model.EstadoAfiliacion;
 import com.clinica.medica.domain.model.Paciente;
+import com.clinica.medica.domain.model.Role;
 import com.clinica.medica.domain.model.TipoDocumento;
 import com.clinica.medica.domain.model.Usuario;
 import org.springframework.stereotype.Service;
@@ -144,6 +145,7 @@ public class PacienteService implements PacienteUseCase {
             return null;
         }
         return usuarioRepository.buscarPorEmail(email)
+                .filter(usuario -> usuario.rol() == Role.PACIENTE)
                 .filter(usuario -> numeroDocumento.equals(usuario.numeroDocumento()))
                 .map(Usuario::id)
                 .filter(usuarioId -> repository.buscarActivoPorUsuarioId(usuarioId).isEmpty())
