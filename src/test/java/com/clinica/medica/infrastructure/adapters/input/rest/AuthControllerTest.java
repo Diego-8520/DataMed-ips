@@ -75,7 +75,24 @@ class AuthControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.token").value("jwt-test-token"));
 
-        verify(registrarUsuario).registrar("persona@datamed.test", "hash-seguro");
+        verify(registrarUsuario).registrar("persona@datamed.test", "hash-seguro", null);
+    }
+
+    @Test
+    void registroConDocumentoLoPasaAlCasoDeUso() throws Exception {
+        UserDetails user = usuarioAutenticado();
+        when(passwordEncoder.encode("secreto")).thenReturn("hash-seguro");
+        when(userDetailsService.loadUserByUsername("persona@datamed.test")).thenReturn(user);
+        when(jwtService.generateToken(user)).thenReturn("jwt-test-token");
+
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"persona@datamed.test","password":"secreto","numeroDocumento":"123"}
+                                """))
+                .andExpect(status().isCreated());
+
+        verify(registrarUsuario).registrar("persona@datamed.test", "hash-seguro", "123");
     }
 
     @Test

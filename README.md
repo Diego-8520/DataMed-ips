@@ -21,7 +21,7 @@ DataMed IPS es el backend centralizado para un sistema de gestión de centros m�
   - Registro en ventanilla por `RECEPCIONISTA` o `ADMIN`, con EPS activa obligatoria.
   - Documento (tipo + número) único entre pacientes activos. El **número de documento no se puede modificar**; el tipo sí (p. ej. RC → TI → CC).
   - Estado de afiliación (`ACTIVO`, `INACTIVO`, `MORA`) con endpoint propio.
-  - Correo opcional y modificable. Si coincide con una cuenta de usuario, la ficha se vincula automáticamente (al registrar el paciente o cuando el paciente crea su cuenta).
+  - Correo opcional y modificable. La ficha se vincula automáticamente a una cuenta solo si **coinciden el correo y el número de documento** (al registrar el paciente o cuando el paciente crea su cuenta). Así, conocer el correo de un paciente no basta para ver su ficha.
   - El rol `PACIENTE` consulta su propia ficha en `GET /api/v1/pacientes/me`.
   - Borrado lógico y evento RabbitMQ `datamed.paciente.registrado` al crear.
 - **Infraestructura y Documentación:**
@@ -157,7 +157,11 @@ Una vez iniciado el servidor, accede a la interfaz gráfica interactiva en tu na
    - **Consultar (`GET /api/v1/pacientes/{id}`)** y **actualizar (`PUT /api/v1/pacientes/{id}`)**.
    - **Cambiar afiliación (`PATCH /api/v1/pacientes/{id}/estado-afiliacion`):** `{"estadoAfiliacion": "MORA"}`.
    - **Desactivar (`DELETE /api/v1/pacientes/{id}`).**
-8. **Ficha propia (`GET /api/v1/pacientes/me`, rol `PACIENTE`):** regístrate en `/api/v1/auth/register` con el mismo correo del paciente; la ficha queda vinculada y se consulta con ese token.
+8. **Ficha propia (`GET /api/v1/pacientes/me`, rol `PACIENTE`):** regístrate en `/api/v1/auth/register` con el mismo correo y número de documento del paciente; la ficha queda vinculada y se consulta con ese token:
+   ```json
+   {"email": "ana@correo.com", "password": "secreto", "numeroDocumento": "1020304050"}
+   ```
+   Si el documento no coincide, la cuenta se crea igual pero sin ficha vinculada.
 
 ---
 

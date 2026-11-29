@@ -102,7 +102,7 @@ class PacienteServiceTest {
     void crearConCorreoDeUsuarioExistenteLoVincula() {
         epsActiva();
         when(usuarioRepository.buscarPorEmail("ana@x.com"))
-                .thenReturn(Optional.of(new Usuario(9L, "ana@x.com", "h", Role.PACIENTE, true)));
+                .thenReturn(Optional.of(new Usuario(9L, "ana@x.com", "h", Role.PACIENTE, true, "123")));
         guardarDevuelveArgumento(10L);
 
         service.crear(nuevo());
@@ -114,9 +114,33 @@ class PacienteServiceTest {
     void crearConCorreoDeUsuarioYaVinculadoNoLoVinculaDeNuevo() {
         epsActiva();
         when(usuarioRepository.buscarPorEmail("ana@x.com"))
-                .thenReturn(Optional.of(new Usuario(9L, "ana@x.com", "h", Role.PACIENTE, true)));
+                .thenReturn(Optional.of(new Usuario(9L, "ana@x.com", "h", Role.PACIENTE, true, "123")));
         when(repository.buscarActivoPorUsuarioId(9L)).thenReturn(Optional.of(
                 paciente(7L, TipoDocumento.CC, "777", "otro@x.com", 9L, EstadoAfiliacion.ACTIVO)));
+        guardarDevuelveArgumento(10L);
+
+        service.crear(nuevo());
+
+        assertNull(capturarGuardado().usuarioId());
+    }
+
+    @Test
+    void crearConCorreoDeUsuarioConOtroDocumentoNoLoVincula() {
+        epsActiva();
+        when(usuarioRepository.buscarPorEmail("ana@x.com"))
+                .thenReturn(Optional.of(new Usuario(9L, "ana@x.com", "h", Role.PACIENTE, true, "999")));
+        guardarDevuelveArgumento(10L);
+
+        service.crear(nuevo());
+
+        assertNull(capturarGuardado().usuarioId());
+    }
+
+    @Test
+    void crearConCorreoDeUsuarioSinDocumentoNoLoVincula() {
+        epsActiva();
+        when(usuarioRepository.buscarPorEmail("ana@x.com"))
+                .thenReturn(Optional.of(new Usuario(9L, "ana@x.com", "h", Role.PACIENTE, true)));
         guardarDevuelveArgumento(10L);
 
         service.crear(nuevo());
@@ -249,7 +273,7 @@ class PacienteServiceTest {
         actualExistente(paciente(5L, TipoDocumento.CC, "123", null, null, EstadoAfiliacion.ACTIVO));
         epsActiva();
         when(usuarioRepository.buscarPorEmail("ana@x.com"))
-                .thenReturn(Optional.of(new Usuario(9L, "ana@x.com", "h", Role.PACIENTE, true)));
+                .thenReturn(Optional.of(new Usuario(9L, "ana@x.com", "h", Role.PACIENTE, true, "123")));
         guardarDevuelveArgumento(5L);
 
         service.actualizar(5L, nuevo());

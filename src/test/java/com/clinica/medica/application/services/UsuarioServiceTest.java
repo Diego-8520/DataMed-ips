@@ -47,7 +47,7 @@ class UsuarioServiceTest {
         when(usuarioRepository.existePorEmail(guardado.email())).thenReturn(false);
         when(usuarioRepository.guardar(any(Usuario.class))).thenReturn(guardado);
 
-        assertEquals(guardado, service.registrar(guardado.email(), guardado.password()));
+        assertEquals(guardado, service.registrar(guardado.email(), guardado.password(), null));
 
         ArgumentCaptor<Usuario> usuarioCaptor = ArgumentCaptor.forClass(Usuario.class);
         verify(usuarioRepository).guardar(usuarioCaptor.capture());
@@ -68,7 +68,7 @@ class UsuarioServiceTest {
         when(usuarioRepository.existePorEmail("persona@datamed.test")).thenReturn(true);
 
         assertThrows(ReglaNegocioException.class,
-                () -> service.registrar("persona@datamed.test", "hash"));
+                () -> service.registrar("persona@datamed.test", "hash", null));
 
         verify(usuarioRepository, never()).guardar(any());
         verify(eventoRegistroPuerto, never()).publicar(any());
@@ -87,7 +87,7 @@ class UsuarioServiceTest {
         when(pacienteRepository.buscarActivoPorEmailSinUsuario("ana@x.com"))
                 .thenReturn(Optional.of(pacienteSinUsuario()));
 
-        service.registrar("ana@x.com", "hash");
+        service.registrar("ana@x.com", "hash", "123");
 
         ArgumentCaptor<Paciente> captor = ArgumentCaptor.forClass(Paciente.class);
         verify(pacienteRepository).guardar(captor.capture());
@@ -103,7 +103,7 @@ class UsuarioServiceTest {
         when(pacienteRepository.buscarActivoPorEmailSinUsuario("ana@x.com"))
                 .thenReturn(Optional.of(pacienteSinUsuario()));
 
-        service.registrar("Ana@X.com", "hash");
+        service.registrar("Ana@X.com", "hash", "123");
 
         verify(pacienteRepository).guardar(any(Paciente.class));
     }
@@ -115,7 +115,7 @@ class UsuarioServiceTest {
                 .thenReturn(new Usuario(7L, "ana@x.com", "hash", Role.PACIENTE, true));
         when(pacienteRepository.buscarActivoPorEmailSinUsuario("ana@x.com")).thenReturn(Optional.empty());
 
-        service.registrar("ana@x.com", "hash");
+        service.registrar("ana@x.com", "hash", null);
 
         verify(pacienteRepository, never()).guardar(any());
     }
@@ -126,10 +126,49 @@ class UsuarioServiceTest {
         when(usuarioRepository.guardar(any(Usuario.class)))
                 .thenReturn(new Usuario(7L, "ana@x.com", "hash", Role.PACIENTE, true));
 
-        service.registrar("  Ana@X.com ", "hash");
+        service.registrar("  Ana@X.com ", "hash", null);
 
         ArgumentCaptor<Usuario> captor = ArgumentCaptor.forClass(Usuario.class);
         verify(usuarioRepository).guardar(captor.capture());
         assertEquals("ana@x.com", captor.getValue().email());
+    }
+
+    @Test
+    void registrarConDocumentoDistintoNoVinculaPaciente() {
+        when(usuarioRepository.existePorEmail("ana@x.com")).thenReturn(false);
+        when(usuarioRepository.guardar(any(Usuario.class)))
+                .thenReturn(new Usuario(7L, "ana@x.com", "hash", Role.PACIENTE, true, "999"));
+        when(pacienteRepository.buscarActivoPorEmailSinUsuario("ana@x.com"))
+                .thenReturn(Optional.of(pacienteSinUsuario()));
+
+        service.registrar("ana@x.com", "hash", "999");
+
+        verify(pacienteRepository, never()).guardar(any());
+    }
+
+    @Test
+    void registrarSinDocumentoNoVinculaPaciente() {
+        when(usuarioRepository.existePorEmail("ana@x.com")).thenReturn(false);
+        when(usuarioRepository.guardar(any(Usuario.class)))
+                .thenReturn(new Usuario(7L, "ana@x.com", "hash", Role.PACIENTE, true));
+        org.mockito.Mockito.lenient().when(pacienteRepository.buscarActivoPorEmailSinUsuario("ana@x.com"))
+                .thenReturn(Optional.of(pacienteSinUsuario()));
+
+        service.registrar("ana@x.com", "hash", null);
+
+        verify(pacienteRepository, never()).guardar(any());
+    }
+
+    @Test
+    void registrarGuardaDocumentoRecortado() {
+        when(usuarioRepository.existePorEmail("ana@x.com")).thenReturn(false);
+        when(usuarioRepository.guardar(any(Usuario.class)))
+                .thenReturn(new Usuario(7L, "ana@x.com", "hash", Role.PACIENTE, true, "123"));
+
+        service.registrar("ana@x.com", "hash", " 123 ");
+
+        ArgumentCaptor<Usuario> captor = ArgumentCaptor.forClass(Usuario.class);
+        verify(usuarioRepository).guardar(captor.capture());
+        assertEquals("123", captor.getValue().numeroDocumento());
     }
 }

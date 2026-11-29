@@ -45,7 +45,8 @@ public class PacienteService implements PacienteUseCase {
         Paciente creado = repository.guardar(new Paciente(null, paciente.tipoDocumento(),
                 paciente.numeroDocumento(), paciente.nombres(), paciente.apellidos(),
                 paciente.fechaNacimiento(), paciente.telefono(), paciente.direccion(),
-                paciente.email(), paciente.epsId(), usuarioIdPorEmail(paciente.email()),
+                paciente.email(), paciente.epsId(),
+                usuarioIdPorEmail(paciente.email(), paciente.numeroDocumento()),
                 EstadoAfiliacion.ACTIVO, true));
 
         eventoRegistroPuerto.publicar(new RegistroCreadoEvento(
@@ -97,7 +98,7 @@ public class PacienteService implements PacienteUseCase {
 
         Long usuarioId = actual.usuarioId() != null
                 ? actual.usuarioId()
-                : usuarioIdPorEmail(paciente.email());
+                : usuarioIdPorEmail(paciente.email(), paciente.numeroDocumento());
 
         return repository.guardar(new Paciente(id, paciente.tipoDocumento(),
                 actual.numeroDocumento(), paciente.nombres(), paciente.apellidos(),
@@ -138,11 +139,12 @@ public class PacienteService implements PacienteUseCase {
         }
     }
 
-    private Long usuarioIdPorEmail(String email) {
+    private Long usuarioIdPorEmail(String email, String numeroDocumento) {
         if (email == null) {
             return null;
         }
         return usuarioRepository.buscarPorEmail(email)
+                .filter(usuario -> numeroDocumento.equals(usuario.numeroDocumento()))
                 .map(Usuario::id)
                 .filter(usuarioId -> repository.buscarActivoPorUsuarioId(usuarioId).isEmpty())
                 .orElse(null);

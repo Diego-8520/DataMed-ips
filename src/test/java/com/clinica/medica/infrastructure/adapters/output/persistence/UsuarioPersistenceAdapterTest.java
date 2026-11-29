@@ -40,6 +40,20 @@ class UsuarioPersistenceAdapterTest {
     }
 
     @Test
+    void guardarYBuscarConservanNumeroDocumento() {
+        Usuario usuario = new Usuario(null, "ana@x.com", "hash", Role.PACIENTE, true, "123");
+        when(repository.save(org.mockito.ArgumentMatchers.argThat(
+                (UsuarioEntity e) -> "123".equals(e.getNumeroDocumento()))))
+                .thenReturn(new UsuarioEntity(9L, "ana@x.com", "hash", Role.PACIENTE, true, "123"));
+        when(repository.findByEmailIgnoreCase("ana@x.com"))
+                .thenReturn(java.util.Optional.of(
+                        new UsuarioEntity(9L, "ana@x.com", "hash", Role.PACIENTE, true, "123")));
+
+        assertEquals("123", adapter.guardar(usuario).numeroDocumento());
+        assertEquals("123", adapter.buscarPorEmail("ana@x.com").orElseThrow().numeroDocumento());
+    }
+
+    @Test
     void guardarMapeaUsuarioEnAmbasDirecciones() {
         Usuario usuario = new Usuario(
                 null, "persona@datamed.test", "hash", Role.PACIENTE, true);

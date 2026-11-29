@@ -43,7 +43,8 @@ public class AuthController {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
-        registrarUsuario.registrar(request.email(), passwordEncoder.encode(request.password()));
+        registrarUsuario.registrar(
+                request.email(), passwordEncoder.encode(request.password()), request.numeroDocumento());
         UserDetails user = userDetailsService.loadUserByUsername(request.email());
         return new AuthResponse(jwtService.generateToken(user));
     }

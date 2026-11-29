@@ -75,6 +75,14 @@ Puertos de salida:
 
 `UsuarioService.registrar` (cambio): tras guardar el usuario, busca `buscarActivoPorEmailSinUsuario(email)` y, si existe, guarda el paciente con `usuarioId`. Se marca `@Transactional` para que usuario y vínculo queden juntos.
 
+### Vínculo protegido por documento (decisión del usuario, post-revisión)
+
+La revisión final detectó que vincular solo por correo no verificado permite que alguien que conozca el correo de un paciente vea su ficha. Regla única para todos los puntos de vínculo (crear paciente, actualizar paciente, registrar usuario): **una cuenta se vincula a una ficha solo si el correo coincide Y el número de documento declarado por la cuenta coincide con el de la ficha**, y la cuenta no tiene ya otra ficha activa.
+
+- `Usuario` gana `numeroDocumento` (opcional, recortado). `POST /api/v1/auth/register` acepta `numeroDocumento` opcional; las cuentas de personal pueden omitirlo.
+- Si el correo coincide pero el documento falta o no coincide, la cuenta se crea igual y simplemente no se vincula, sin error ni mensaje distinto (no revela que existe un paciente con ese correo).
+- Límite conocido: el número de documento no es secreto; eleva la barrera pero no equivale a verificar el correo.
+
 ### Infraestructura
 
 Persistencia:
