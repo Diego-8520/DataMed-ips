@@ -15,7 +15,8 @@ public record MedicoCrearRequest(
         @NotBlank(message = "Los apellidos son obligatorios") String apellidos,
         @NotBlank(message = "La tarjeta profesional es obligatoria") String tarjetaProfesional,
         String telefono,
-        @NotEmpty(message = "Debe indicar al menos una especialidad") Set<Long> especialidadIds,
+        @NotEmpty(message = "Debe indicar al menos una especialidad")
+        Set<@NotNull(message = "Las especialidades no pueden ser nulas") Long> especialidadIds,
         @NotBlank(message = "El correo de la cuenta del médico es obligatorio")
         @Email(message = "El correo no es válido") String emailUsuario) {
 

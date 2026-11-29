@@ -7,10 +7,11 @@ import com.clinica.medica.infrastructure.adapters.input.rest.dto.MedicoResponse;
 import com.clinica.medica.infrastructure.adapters.input.rest.mapper.MedicoMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -47,8 +48,8 @@ public class MedicoController {
     @GetMapping
     @Operation(summary = "Listar médicos activos, opcionalmente por especialidad")
     public List<MedicoResponse> listar(
-            @RequestParam(required = false) Long especialidadId, HttpServletRequest http) {
-        boolean completa = esPersonal(http);
+            @RequestParam(required = false) Long especialidadId, Authentication auth) {
+        boolean completa = esPersonal(auth);
         return useCase.listar(especialidadId).stream()
                 .map(detalle -> MedicoMapper.toResponse(detalle, completa))
                 .toList();
@@ -63,8 +64,8 @@ public class MedicoController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Obtener médico por ID")
-    public MedicoResponse obtener(@PathVariable Long id, HttpServletRequest http) {
-        return MedicoMapper.toResponse(useCase.obtener(id), esPersonal(http));
+    public MedicoResponse obtener(@PathVariable Long id, Authentication auth) {
+        return MedicoMapper.toResponse(useCase.obtener(id), esPersonal(auth));
     }
 
     @PutMapping("/{id}")
@@ -82,7 +83,9 @@ public class MedicoController {
         useCase.eliminar(id);
     }
 
-    private static boolean esPersonal(HttpServletRequest http) {
-        return http.isUserInRole("ADMIN") || http.isUserInRole("RECEPCIONISTA");
+    private static boolean esPersonal(Authentication auth) {
+        return auth != null && auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(a -> a.equals("ROLE_ADMIN") || a.equals("ROLE_RECEPCIONISTA"));
     }
 }

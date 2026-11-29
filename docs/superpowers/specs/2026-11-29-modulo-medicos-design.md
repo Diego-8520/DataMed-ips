@@ -49,7 +49,7 @@ Horarios y disponibilidad (van con Citas), paginación, caché, historial, edici
 
 ### Persistencia
 - `especialidades` (`nombre`, `activo`).
-- `medicos`: columnas del dominio, `@OneToOne(optional=false) usuario_id unique`, `@ManyToMany` a especialidades con tabla `medico_especialidades`.
+- `medicos`: columnas del dominio, `@ManyToOne(optional=false) usuario_id` **sin restricción única** (un médico desactivado conserva su fila; "un perfil activo por cuenta" se valida en servicio, así la cuenta puede volver a ser médico), `@ManyToMany` a especialidades con tabla `medico_especialidades`.
 - Unicidades validadas en servicio (solo entre activos), igual que Pacientes.
 - Puerto `UsuarioRepositoryPort.guardar` existente para cambiar el rol; `PacienteRepositoryPort.buscarActivoPorUsuarioId` para el chequeo de ficha.
 

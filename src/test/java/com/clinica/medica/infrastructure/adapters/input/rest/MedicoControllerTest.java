@@ -11,7 +11,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -60,9 +62,11 @@ class MedicoControllerTest {
                 List.of(new Especialidad(1L, "Pediatría", true)));
     }
 
+    /** Autenticación como la crea JwtAuthenticationFilter: autoridades con prefijo ROLE_. */
     private static RequestPostProcessor rol(String rol) {
         return request -> {
-            request.addUserRole(rol);
+            request.setUserPrincipal(new UsernamePasswordAuthenticationToken(
+                    "luis@x.com", null, List.of(new SimpleGrantedAuthority("ROLE_" + rol))));
             return request;
         };
     }
@@ -93,6 +97,17 @@ class MedicoControllerTest {
                         .content("""
                                 {"tipoDocumento":"CC","numeroDocumento":"123","nombres":"Luis","apellidos":"Gómez",
                                  "tarjetaProfesional":"TP-01","especialidadIds":[],"emailUsuario":"luis@x.com"}
+                                """))
+                .andExpect(status().isBadRequest());
+        verify(useCase, never()).crear(any(), any());
+    }
+
+    @Test
+    void crearConEspecialidadNullDevuelve400() throws Exception {
+        mockMvc.perform(post("/api/v1/medicos").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"tipoDocumento":"CC","numeroDocumento":"123","nombres":"Luis","apellidos":"Gómez",
+                                 "tarjetaProfesional":"TP-01","especialidadIds":[null],"emailUsuario":"luis@x.com"}
                                 """))
                 .andExpect(status().isBadRequest());
         verify(useCase, never()).crear(any(), any());
@@ -135,7 +150,7 @@ class MedicoControllerTest {
     void meDevuelveVistaCompletaDelMedico() throws Exception {
         when(useCase.obtenerPorEmailUsuario("luis@x.com")).thenReturn(detalle());
 
-        mockMvc.perform(get("/api/v1/medicos/me").principal(() -> "luis@x.com").with(rol("MEDICO")))
+        mockMvc.perform(get("/api/v1/medicos/me").with(rol("MEDICO")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.numeroDocumento").value("123"));
     }
