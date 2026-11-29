@@ -19,6 +19,12 @@ public class UsuarioPersistenceAdapter implements UsuarioRepositoryPort {
     }
 
     @Override
+    public java.util.Optional<Usuario> buscarPorEmail(String email) {
+        return repository.findByEmailIgnoreCase(email)
+                .map(e -> new Usuario(e.getId(), e.getEmail(), e.getPassword(), e.getRol(), e.getActivo()));
+    }
+
+    @Override
     public Usuario guardar(Usuario usuario) {
         UsuarioEntity entity = new UsuarioEntity(
                 usuario.id(),

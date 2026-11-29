@@ -29,6 +29,17 @@ class UsuarioPersistenceAdapterTest {
     }
 
     @Test
+    void buscarPorEmailIgnoraMayusculas() {
+        when(repository.findByEmailIgnoreCase("ana@x.com"))
+                .thenReturn(java.util.Optional.of(new UsuarioEntity(
+                        9L, "Ana@X.com", "hash", Role.PACIENTE, true)));
+
+        assertEquals(java.util.Optional.of(new Usuario(
+                9L, "Ana@X.com", "hash", Role.PACIENTE, true)),
+                adapter.buscarPorEmail("ana@x.com"));
+    }
+
+    @Test
     void guardarMapeaUsuarioEnAmbasDirecciones() {
         Usuario usuario = new Usuario(
                 null, "persona@datamed.test", "hash", Role.PACIENTE, true);
