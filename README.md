@@ -12,11 +12,18 @@ DataMed IPS es el backend centralizado para un sistema de gestión de centros m�
   - Registro de usuarios con contraseña encriptada (BCrypt).
   - Asignación de roles por defecto (`PACIENTE`).
   - Login y generación/validación de tokens **JWT Bearer**.
-  - Control de acceso por roles (`ADMIN`, `PACIENTE`).
+  - Control de acceso por roles (`ADMIN`, `RECEPCIONISTA`, `PACIENTE`).
 - **Gestión de Convenios EPS (`EPS`):**
-  - Creación de EPS (restringido a rol `ADMIN`).
+  - Creación, actualización y desactivación de EPS (restringido a rol `ADMIN`).
   - Consulta de catálogo optimizada mediante caché con **Redis Cloud**.
   - **Borrado Lógico (Soft Delete):** Desactivación mediante `activo = false` para preservar la integridad de datos.
+- **Gestión de Pacientes (`Pacientes`):**
+  - Registro en ventanilla por `RECEPCIONISTA` o `ADMIN`, con EPS activa obligatoria.
+  - Documento (tipo + número) único entre pacientes activos. El **número de documento no se puede modificar**; el tipo sí (p. ej. RC → TI → CC).
+  - Estado de afiliación (`ACTIVO`, `INACTIVO`, `MORA`) con endpoint propio.
+  - Correo opcional y modificable. Si coincide con una cuenta de usuario, la ficha se vincula automáticamente (al registrar el paciente o cuando el paciente crea su cuenta).
+  - El rol `PACIENTE` consulta su propia ficha en `GET /api/v1/pacientes/me`.
+  - Borrado lógico y evento RabbitMQ `datamed.paciente.registrado` al crear.
 - **Infraestructura y Documentación:**
   - Persistencia remota en **PostgreSQL (Supabase)** vía Session Pooler.
   - Documentación interactiva con **OpenAPI 3 / Swagger UI** (soporte Bearer JWT).
@@ -24,7 +31,6 @@ DataMed IPS es el backend centralizado para un sistema de gestión de centros m�
 
 ### Próximos Módulos / Roadmap (Pendiente)
 
-- **Módulo de Pacientes:** Registro de pacientes vinculados a usuarios y su EPS, incluyendo validación de estado de afiliación (`ACTIVO`, `INACTIVO`, `MORA`).
 - **Módulo de Médicos:** Gestión de profesionales de la salud, especialidades y tarjetas profesionales.
 - **Módulo de Agendamiento de Citas:** Creación, cancelación y reasignación de citas con validación de horarios y convenios EPS.
 - **Módulo de Atención e Historia Clínica:** Registro del acto médico (motivo de consulta, diagnóstico y tratamiento) exclusivo para rol `MEDICO`.
@@ -131,6 +137,27 @@ Una vez iniciado el servidor, accede a la interfaz gráfica interactiva en tu na
    - **Crear EPS (`POST /api/v1/eps`):** Registra una nueva Entidad Promotora de Salud (Requiere rol `ADMIN`).
    - **Consultar EPS (`GET /api/v1/eps`):** Consulta el catálogo (Servido mediante Redis Cache).
    - **Borrado Lógico (`DELETE /api/v1/eps/{id}`):** Marca la EPS como inactiva (`activo = false`).
+6. **Promoción a RECEPCIONISTA:** En Supabase, tabla `usuarios`, cambia la columna `rol` a `RECEPCIONISTA` y vuelve a iniciar sesión para obtener un token con ese rol.
+7. **Probar Pacientes (`/api/v1/pacientes`, rol `RECEPCIONISTA` o `ADMIN`):**
+   - **Registrar (`POST /api/v1/pacientes`):**
+     ```json
+     {
+       "tipoDocumento": "CC",
+       "numeroDocumento": "1020304050",
+       "nombres": "Ana",
+       "apellidos": "Pérez",
+       "fechaNacimiento": "1990-05-10",
+       "telefono": "3001234567",
+       "direccion": "Calle 1 # 2-3",
+       "email": "ana@correo.com",
+       "epsId": 1
+     }
+     ```
+   - **Listar / buscar (`GET /api/v1/pacientes?tipoDocumento=CC&numeroDocumento=1020304050`):** sin parámetros lista los activos; los dos parámetros van juntos.
+   - **Consultar (`GET /api/v1/pacientes/{id}`)** y **actualizar (`PUT /api/v1/pacientes/{id}`)**.
+   - **Cambiar afiliación (`PATCH /api/v1/pacientes/{id}/estado-afiliacion`):** `{"estadoAfiliacion": "MORA"}`.
+   - **Desactivar (`DELETE /api/v1/pacientes/{id}`).**
+8. **Ficha propia (`GET /api/v1/pacientes/me`, rol `PACIENTE`):** regístrate en `/api/v1/auth/register` con el mismo correo del paciente; la ficha queda vinculada y se consulta con ese token.
 
 ---
 
