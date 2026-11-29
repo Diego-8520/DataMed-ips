@@ -19,6 +19,7 @@ public class RabbitMqEventoRegistroAdapter implements EventoRegistroPuerto {
         String routingKey = switch (evento.tipo()) {
             case USUARIO -> RabbitMqConfig.USUARIO_REGISTRADO_KEY;
             case EPS -> RabbitMqConfig.EPS_REGISTRADA_KEY;
+            case PACIENTE -> RabbitMqConfig.PACIENTE_REGISTRADO_KEY;
         };
         rabbitTemplate.convertAndSend(
                 RabbitMqConfig.EVENTOS_EXCHANGE,

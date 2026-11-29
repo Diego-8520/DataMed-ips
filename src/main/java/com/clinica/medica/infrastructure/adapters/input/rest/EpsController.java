@@ -53,12 +53,14 @@ public class EpsController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Actualizar EPS")
     public EpsResponse actualizar(@PathVariable Long id, @Valid @RequestBody EpsRequest request) {
         return EpsMapper.toResponse(useCase.actualizar(id, EpsMapper.toDomain(id, request)));
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Desactivar EPS")
     @ApiResponse(responseCode = "204", description = "EPS desactivada lógicamente")

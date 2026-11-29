@@ -25,6 +25,8 @@ public class UsuarioEntity {
     private Role rol;
     @Column(nullable = false)
     private Boolean activo = true;
+    @Column(name = "numero_documento")
+    private String numeroDocumento;
 
     protected UsuarioEntity() {}
 
@@ -36,11 +38,18 @@ public class UsuarioEntity {
         this.activo = activo;
     }
 
+    public UsuarioEntity(Long id, String email, String password, Role rol, Boolean activo,
+            String numeroDocumento) {
+        this(id, email, password, rol, activo);
+        this.numeroDocumento = numeroDocumento;
+    }
+
     public Long getId() { return id; }
     public String getEmail() { return email; }
     public String getPassword() { return password; }
     public Role getRol() { return rol; }
     public Boolean getActivo() { return activo; }
+    public String getNumeroDocumento() { return numeroDocumento; }
     public void setEmail(String email) { this.email = email; }
     public void setPassword(String password) { this.password = password; }
     public void setRol(Role rol) { this.rol = rol; }

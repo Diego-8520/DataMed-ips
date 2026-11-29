@@ -23,9 +23,34 @@ class UsuarioPersistenceAdapterTest {
 
     @Test
     void existePorEmailDelegaAlRepositorio() {
-        when(repository.existsByEmail("persona@datamed.test")).thenReturn(true);
+        when(repository.existsByEmailIgnoreCase("persona@datamed.test")).thenReturn(true);
 
         assertEquals(true, adapter.existePorEmail("persona@datamed.test"));
+    }
+
+    @Test
+    void buscarPorEmailIgnoraMayusculas() {
+        when(repository.findByEmailIgnoreCase("ana@x.com"))
+                .thenReturn(java.util.Optional.of(new UsuarioEntity(
+                        9L, "Ana@X.com", "hash", Role.PACIENTE, true)));
+
+        assertEquals(java.util.Optional.of(new Usuario(
+                9L, "Ana@X.com", "hash", Role.PACIENTE, true)),
+                adapter.buscarPorEmail("ana@x.com"));
+    }
+
+    @Test
+    void guardarYBuscarConservanNumeroDocumento() {
+        Usuario usuario = new Usuario(null, "ana@x.com", "hash", Role.PACIENTE, true, "123");
+        when(repository.save(org.mockito.ArgumentMatchers.argThat(
+                (UsuarioEntity e) -> "123".equals(e.getNumeroDocumento()))))
+                .thenReturn(new UsuarioEntity(9L, "ana@x.com", "hash", Role.PACIENTE, true, "123"));
+        when(repository.findByEmailIgnoreCase("ana@x.com"))
+                .thenReturn(java.util.Optional.of(
+                        new UsuarioEntity(9L, "ana@x.com", "hash", Role.PACIENTE, true, "123")));
+
+        assertEquals("123", adapter.guardar(usuario).numeroDocumento());
+        assertEquals("123", adapter.buscarPorEmail("ana@x.com").orElseThrow().numeroDocumento());
     }
 
     @Test
