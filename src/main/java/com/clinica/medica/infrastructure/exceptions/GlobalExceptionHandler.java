@@ -1,7 +1,9 @@
 package com.clinica.medica.infrastructure.exceptions;
 
+import com.clinica.medica.domain.exceptions.AccesoDenegadoException;
 import com.clinica.medica.domain.exceptions.ReglaNegocioException;
 import com.clinica.medica.domain.exceptions.RecursoNoEncontradoException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -22,6 +24,22 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
     public ApiError businessRule(ReglaNegocioException ex) {
         return error(HttpStatus.UNPROCESSABLE_ENTITY, List.of(ex.getMessage()));
+    }
+
+    @ExceptionHandler(AccesoDenegadoException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ApiError accesoDenegado(AccesoDenegadoException ex) {
+        return error(HttpStatus.FORBIDDEN, List.of(ex.getMessage()));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiError conflicto(DataIntegrityViolationException ex) {
+        String detalle = String.valueOf(ex.getMostSpecificCause().getMessage());
+        String mensaje = detalle.contains("uk_cita_bloque")
+                ? "El horario acaba de ser tomado por otra reserva. Consulte la disponibilidad e intente con otro bloque."
+                : "La operación entra en conflicto con datos existentes.";
+        return error(HttpStatus.CONFLICT, List.of(mensaje));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

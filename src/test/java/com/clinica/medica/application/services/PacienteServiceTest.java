@@ -44,6 +44,8 @@ class PacienteServiceTest {
     private EpsRepositoryPort epsRepository;
     @Mock
     private EventoRegistroPuerto eventoRegistroPuerto;
+    @Mock
+    private com.clinica.medica.application.ports.output.CitaRepositoryPort citaRepository;
 
     @InjectMocks
     private PacienteService service;
@@ -333,6 +335,16 @@ class PacienteServiceTest {
         service.eliminar(5L);
 
         assertFalse(capturarGuardado().activo());
+    }
+
+    @Test
+    void eliminarConCitasProgramadasLanza422() {
+        actualExistente(paciente(5L, TipoDocumento.CC, "123", null, null, EstadoAfiliacion.ACTIVO));
+        when(citaRepository.existenProgramadasDePaciente(5L)).thenReturn(true);
+
+        ReglaNegocioException ex = assertThrows(ReglaNegocioException.class, () -> service.eliminar(5L));
+        assertEquals("El paciente tiene citas programadas; cancélelas antes de desactivarlo", ex.getMessage());
+        verify(repository, never()).guardar(any());
     }
 
     @Test

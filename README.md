@@ -30,6 +30,13 @@ DataMed IPS es el backend centralizado para un sistema de gestión de centros m�
   - Documento y tarjeta profesional únicos entre médicos activos; el número de documento no se puede modificar. Al menos una especialidad activa.
   - Cualquier usuario autenticado lista médicos (filtro `?especialidadId=`); pacientes ven una vista pública sin documento ni teléfono.
   - El rol `MEDICO` consulta su perfil en `GET /api/v1/medicos/me`. Evento RabbitMQ `datamed.medico.registrado`.
+- **Agendamiento de Citas (`Citas`):**
+  - Horario de atención configurable (`app.citas.*`: días, hora inicio/fin, bloques de 30 min, zona `America/Bogota`).
+  - Recepción agenda para cualquier paciente; el paciente agenda para sí. Se exige afiliación `ACTIVO`, EPS activa, médico activo con la especialidad, fecha futura dentro del horario y que médico y paciente estén libres en ese bloque.
+  - Doble reserva bloqueada también en la base de datos (restricciones únicas que ignoran citas canceladas); una carrera responde `409`.
+  - Reasignar (médico y/u horario, misma especialidad) y cancelar con motivo: personal siempre; el paciente solo sus citas y con al menos 2 h de anticipación (`app.citas.horas-minimas-cambio-paciente`).
+  - El médico asignado marca la cita como `ATENDIDA` cuando llega la hora. Disponibilidad de bloques libres por médico y día.
+  - Evento RabbitMQ `datamed.cita.registrada`. Sin permiso sobre una cita → `403`.
 - **Infraestructura y Documentación:**
   - Persistencia remota en **PostgreSQL (Supabase)** vía Session Pooler.
   - Documentación interactiva con **OpenAPI 3 / Swagger UI** (soporte Bearer JWT).
@@ -37,7 +44,6 @@ DataMed IPS es el backend centralizado para un sistema de gestión de centros m�
 
 ### Próximos Módulos / Roadmap (Pendiente)
 
-- **Módulo de Agendamiento de Citas:** Creación, cancelación y reasignación de citas con validación de horarios y convenios EPS.
 - **Módulo de Atención e Historia Clínica:** Registro del acto médico (motivo de consulta, diagnóstico y tratamiento) exclusivo para rol `MEDICO`.
 - **Módulo de Incapacidades y Órdenes Médicas:** Emisión de certificados (CIE-10) y órdenes médicas asociadas a la historia clínica.
 
@@ -185,6 +191,17 @@ Una vez iniciado el servidor, accede a la interfaz gráfica interactiva en tu na
       ```
     - La cuenta pasa a rol `MEDICO` de inmediato (el rol se lee en cada petición) y el médico consulta `GET /api/v1/medicos/me` con su token.
     - `GET /api/v1/medicos?especialidadId=1` lista médicos; `PUT`/`DELETE /api/v1/medicos/{id}` con rol `ADMIN`.
+11. **Citas (`/api/v1/citas`):**
+    - Ver bloques libres: `GET /api/v1/citas/disponibilidad?medicoId=1&fecha=2026-12-01`.
+    - Recepción agenda (`POST /api/v1/citas`):
+      ```json
+      {"pacienteId": 1, "medicoId": 1, "especialidadId": 1, "fechaHora": "2026-12-01T10:00:00"}
+      ```
+    - El paciente agenda para sí (`POST /api/v1/citas/mias`, sin `pacienteId`) y consulta `GET /api/v1/citas/mias`.
+    - Reasignar: `PATCH /api/v1/citas/{id}/reasignar` con `{"fechaHora": "...", "medicoId": 2}` (`medicoId` opcional).
+    - Cancelar: `PATCH /api/v1/citas/{id}/cancelar` con `{"motivo": "..."}`.
+    - El médico ve su agenda en `GET /api/v1/citas/mias?fecha=...` y marca `PATCH /api/v1/citas/{id}/atender`.
+    - Agenda del día para recepción: `GET /api/v1/citas?fecha=2026-12-01&medicoId=1`.
 
 ---
 

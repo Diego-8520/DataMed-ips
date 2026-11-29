@@ -46,6 +46,14 @@ app:
     redis:
       ttl-ms: ${REDIS_TTL_MS:900000}
 
+  citas:
+    zona: ${CITAS_ZONA:America/Bogota}
+    duracion-minutos: ${CITAS_DURACION_MINUTOS:30}
+    hora-inicio: "${CITAS_HORA_INICIO:07:00}"
+    hora-fin: "${CITAS_HORA_FIN:17:00}"
+    dias: ${CITAS_DIAS:MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY}
+    horas-minimas-cambio-paciente: ${CITAS_HORAS_MINIMAS_CAMBIO_PACIENTE:2}
+
 mediamed_ips:
   cron:
     expression: "${MEDIAMED_IPS_CRON:0 0 6 * * *}"

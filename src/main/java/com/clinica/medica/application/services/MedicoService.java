@@ -3,6 +3,7 @@ package com.clinica.medica.application.services;
 import com.clinica.medica.application.model.MedicoDetalle;
 import com.clinica.medica.application.model.RegistroCreadoEvento;
 import com.clinica.medica.application.ports.input.MedicoUseCase;
+import com.clinica.medica.application.ports.output.CitaRepositoryPort;
 import com.clinica.medica.application.ports.output.EspecialidadRepositoryPort;
 import com.clinica.medica.application.ports.output.EventoRegistroPuerto;
 import com.clinica.medica.application.ports.output.MedicoRepositoryPort;
@@ -38,18 +39,21 @@ public class MedicoService implements MedicoUseCase {
     private final PacienteRepositoryPort pacienteRepository;
     private final EspecialidadRepositoryPort especialidadRepository;
     private final EventoRegistroPuerto eventoRegistroPuerto;
+    private final CitaRepositoryPort citaRepository;
 
     public MedicoService(
             MedicoRepositoryPort repository,
             UsuarioRepositoryPort usuarioRepository,
             PacienteRepositoryPort pacienteRepository,
             EspecialidadRepositoryPort especialidadRepository,
-            EventoRegistroPuerto eventoRegistroPuerto) {
+            EventoRegistroPuerto eventoRegistroPuerto,
+            CitaRepositoryPort citaRepository) {
         this.repository = repository;
         this.usuarioRepository = usuarioRepository;
         this.pacienteRepository = pacienteRepository;
         this.especialidadRepository = especialidadRepository;
         this.eventoRegistroPuerto = eventoRegistroPuerto;
+        this.citaRepository = citaRepository;
     }
 
     @Override
@@ -135,6 +139,10 @@ public class MedicoService implements MedicoUseCase {
     @Transactional
     public void eliminar(Long id) {
         Medico actual = obtenerActivo(id);
+        if (citaRepository.existenProgramadasDeMedico(id)) {
+            throw new ReglaNegocioException(
+                    "El médico tiene citas programadas; reasígnelas o cancélelas antes de desactivarlo");
+        }
         repository.guardar(actual.desactivado());
         usuarioRepository.buscarPorId(actual.usuarioId())
                 .filter(cuenta -> cuenta.rol() == Role.MEDICO)

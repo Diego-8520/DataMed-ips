@@ -2,6 +2,7 @@ package com.clinica.medica.application.services;
 
 import com.clinica.medica.application.model.RegistroCreadoEvento;
 import com.clinica.medica.application.ports.input.PacienteUseCase;
+import com.clinica.medica.application.ports.output.CitaRepositoryPort;
 import com.clinica.medica.application.ports.output.EpsRepositoryPort;
 import com.clinica.medica.application.ports.output.EventoRegistroPuerto;
 import com.clinica.medica.application.ports.output.PacienteRepositoryPort;
@@ -25,16 +26,19 @@ public class PacienteService implements PacienteUseCase {
     private final UsuarioRepositoryPort usuarioRepository;
     private final EpsRepositoryPort epsRepository;
     private final EventoRegistroPuerto eventoRegistroPuerto;
+    private final CitaRepositoryPort citaRepository;
 
     public PacienteService(
             PacienteRepositoryPort repository,
             UsuarioRepositoryPort usuarioRepository,
             EpsRepositoryPort epsRepository,
-            EventoRegistroPuerto eventoRegistroPuerto) {
+            EventoRegistroPuerto eventoRegistroPuerto,
+            CitaRepositoryPort citaRepository) {
         this.repository = repository;
         this.usuarioRepository = usuarioRepository;
         this.epsRepository = epsRepository;
         this.eventoRegistroPuerto = eventoRegistroPuerto;
+        this.citaRepository = citaRepository;
     }
 
     @Override
@@ -115,7 +119,12 @@ public class PacienteService implements PacienteUseCase {
 
     @Override
     public void eliminar(Long id) {
-        repository.guardar(obtener(id).desactivado());
+        Paciente actual = obtener(id);
+        if (citaRepository.existenProgramadasDePaciente(id)) {
+            throw new ReglaNegocioException(
+                    "El paciente tiene citas programadas; cancélelas antes de desactivarlo");
+        }
+        repository.guardar(actual.desactivado());
     }
 
     private void validarEpsActiva(Long epsId) {

@@ -41,6 +41,19 @@ class RabbitMqAdaptersTest {
     }
 
     @Test
+    void publicarCitaUsaSuRoutingKey() {
+        RegistroCreadoEvento evento = new RegistroCreadoEvento(
+                RegistroCreadoEvento.TipoRegistro.CITA, 1L, "2026-12-01T10:00", "Cita", Instant.now());
+
+        new RabbitMqEventoRegistroAdapter(rabbitTemplate).publicar(evento);
+
+        verify(rabbitTemplate).convertAndSend(
+                RabbitMqConfig.EVENTOS_EXCHANGE,
+                RabbitMqConfig.CITA_REGISTRADA_KEY,
+                evento);
+    }
+
+    @Test
     void publicarMedicoUsaSuRoutingKey() {
         RegistroCreadoEvento evento = new RegistroCreadoEvento(
                 RegistroCreadoEvento.TipoRegistro.MEDICO,
