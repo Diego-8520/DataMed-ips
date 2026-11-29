@@ -2,6 +2,7 @@ package com.clinica.medica.application.services;
 
 import com.clinica.medica.application.ports.input.EspecialidadUseCase;
 import com.clinica.medica.application.ports.output.EspecialidadRepositoryPort;
+import com.clinica.medica.application.ports.output.MedicoRepositoryPort;
 import com.clinica.medica.domain.exceptions.RecursoNoEncontradoException;
 import com.clinica.medica.domain.exceptions.ReglaNegocioException;
 import com.clinica.medica.domain.model.Especialidad;
@@ -12,9 +13,11 @@ import java.util.List;
 @Service
 public class EspecialidadService implements EspecialidadUseCase {
     private final EspecialidadRepositoryPort repository;
+    private final MedicoRepositoryPort medicoRepository;
 
-    public EspecialidadService(EspecialidadRepositoryPort repository) {
+    public EspecialidadService(EspecialidadRepositoryPort repository, MedicoRepositoryPort medicoRepository) {
         this.repository = repository;
+        this.medicoRepository = medicoRepository;
     }
 
     @Override
@@ -44,7 +47,11 @@ public class EspecialidadService implements EspecialidadUseCase {
 
     @Override
     public void eliminar(Long id) {
-        repository.guardar(obtener(id).desactivada());
+        Especialidad actual = obtener(id);
+        if (medicoRepository.existeActivoConEspecialidad(id)) {
+            throw new ReglaNegocioException("No se puede desactivar una especialidad asignada a médicos activos");
+        }
+        repository.guardar(actual.desactivada());
     }
 
     private void validarNombreUnico(String nombre, Long excluirId) {

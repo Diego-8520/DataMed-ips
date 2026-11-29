@@ -28,6 +28,9 @@ class EspecialidadServiceTest {
     @Mock
     private EspecialidadRepositoryPort repository;
 
+    @Mock
+    private com.clinica.medica.application.ports.output.MedicoRepositoryPort medicoRepository;
+
     @InjectMocks
     private EspecialidadService service;
 
@@ -99,5 +102,15 @@ class EspecialidadServiceTest {
         service.eliminar(1L);
 
         assertFalse(capturarGuardada().activo());
+    }
+
+    @Test
+    void eliminarAsignadaAMedicoActivoLanza422() {
+        when(repository.buscarPorId(1L)).thenReturn(Optional.of(new Especialidad(1L, "A", true)));
+        when(medicoRepository.existeActivoConEspecialidad(1L)).thenReturn(true);
+
+        ReglaNegocioException ex = assertThrows(ReglaNegocioException.class, () -> service.eliminar(1L));
+        assertEquals("No se puede desactivar una especialidad asignada a médicos activos", ex.getMessage());
+        verify(repository, never()).guardar(any());
     }
 }
