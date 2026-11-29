@@ -24,6 +24,7 @@ class CitasConfigTest {
         assertEquals(new HorarioAtencion(EnumSet.of(DayOfWeek.SATURDAY), LocalTime.of(8, 0),
                 LocalTime.of(12, 0), 20), horario);
         assertEquals(ZoneId.of("America/Bogota"), clock.getZone());
+        assertEquals(3, config.politicaCitas(props).horasMinimasCambioPaciente());
     }
 
     @Test

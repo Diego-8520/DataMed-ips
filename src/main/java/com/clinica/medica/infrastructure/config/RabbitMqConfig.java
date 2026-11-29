@@ -19,6 +19,7 @@ public class RabbitMqConfig {
     public static final String EPS_REGISTRADA_KEY = "datamed.eps.registrada";
     public static final String PACIENTE_REGISTRADO_KEY = "datamed.paciente.registrado";
     public static final String MEDICO_REGISTRADO_KEY = "datamed.medico.registrado";
+    public static final String CITA_REGISTRADA_KEY = "datamed.cita.registrada";
 
     @Bean
     public Queue registrosQueue() {
@@ -56,6 +57,13 @@ public class RabbitMqConfig {
         return BindingBuilder.bind(registrosQueue)
                 .to(eventosExchange)
                 .with(MEDICO_REGISTRADO_KEY);
+    }
+
+    @Bean
+    public Binding citaRegistradaBinding(Queue registrosQueue, TopicExchange eventosExchange) {
+        return BindingBuilder.bind(registrosQueue)
+                .to(eventosExchange)
+                .with(CITA_REGISTRADA_KEY);
     }
 
     @Bean

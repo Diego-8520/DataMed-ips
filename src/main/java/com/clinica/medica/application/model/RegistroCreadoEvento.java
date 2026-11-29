@@ -13,6 +13,7 @@ public record RegistroCreadoEvento(
         USUARIO,
         EPS,
         PACIENTE,
-        MEDICO
+        MEDICO,
+        CITA
     }
 }
