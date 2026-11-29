@@ -2,7 +2,13 @@ package com.clinica.medica.application.services;
 
 import com.clinica.medica.application.model.RegistroCreadoEvento;
 import com.clinica.medica.application.ports.output.EventoRegistroPuerto;
+import com.clinica.medica.application.ports.output.PacienteRepositoryPort;
 import com.clinica.medica.application.ports.output.UsuarioRepositoryPort;
+import com.clinica.medica.domain.model.EstadoAfiliacion;
+import com.clinica.medica.domain.model.Paciente;
+import com.clinica.medica.domain.model.TipoDocumento;
+import java.time.LocalDate;
+import java.util.Optional;
 import com.clinica.medica.domain.exceptions.ReglaNegocioException;
 import com.clinica.medica.domain.model.Role;
 import com.clinica.medica.domain.model.Usuario;
@@ -28,6 +34,9 @@ class UsuarioServiceTest {
 
     @Mock
     private EventoRegistroPuerto eventoRegistroPuerto;
+
+    @Mock
+    private PacienteRepositoryPort pacienteRepository;
 
     @InjectMocks
     private UsuarioService service;
@@ -63,5 +72,51 @@ class UsuarioServiceTest {
 
         verify(usuarioRepository, never()).guardar(any());
         verify(eventoRegistroPuerto, never()).publicar(any());
+    }
+
+    private static Paciente pacienteSinUsuario() {
+        return new Paciente(5L, TipoDocumento.CC, "123", "Ana", "Pérez", LocalDate.of(1990, 5, 10),
+                null, null, "ana@x.com", 3L, null, EstadoAfiliacion.ACTIVO, true);
+    }
+
+    @Test
+    void registrarVinculaPacienteExistente() {
+        when(usuarioRepository.existePorEmail("ana@x.com")).thenReturn(false);
+        when(usuarioRepository.guardar(any(Usuario.class)))
+                .thenReturn(new Usuario(7L, "ana@x.com", "hash", Role.PACIENTE, true));
+        when(pacienteRepository.buscarActivoPorEmailSinUsuario("ana@x.com"))
+                .thenReturn(Optional.of(pacienteSinUsuario()));
+
+        service.registrar("ana@x.com", "hash");
+
+        ArgumentCaptor<Paciente> captor = ArgumentCaptor.forClass(Paciente.class);
+        verify(pacienteRepository).guardar(captor.capture());
+        assertEquals(7L, captor.getValue().usuarioId());
+        assertEquals(5L, captor.getValue().id());
+    }
+
+    @Test
+    void registrarConMayusculasVinculaPaciente() {
+        when(usuarioRepository.existePorEmail("Ana@X.com")).thenReturn(false);
+        when(usuarioRepository.guardar(any(Usuario.class)))
+                .thenReturn(new Usuario(7L, "Ana@X.com", "hash", Role.PACIENTE, true));
+        when(pacienteRepository.buscarActivoPorEmailSinUsuario("ana@x.com"))
+                .thenReturn(Optional.of(pacienteSinUsuario()));
+
+        service.registrar("Ana@X.com", "hash");
+
+        verify(pacienteRepository).guardar(any(Paciente.class));
+    }
+
+    @Test
+    void registrarSinPacienteNoGuardaPacientes() {
+        when(usuarioRepository.existePorEmail("ana@x.com")).thenReturn(false);
+        when(usuarioRepository.guardar(any(Usuario.class)))
+                .thenReturn(new Usuario(7L, "ana@x.com", "hash", Role.PACIENTE, true));
+        when(pacienteRepository.buscarActivoPorEmailSinUsuario("ana@x.com")).thenReturn(Optional.empty());
+
+        service.registrar("ana@x.com", "hash");
+
+        verify(pacienteRepository, never()).guardar(any());
     }
 }
