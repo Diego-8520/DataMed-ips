@@ -13,6 +13,8 @@ public interface CitaRepositoryPort {
     Optional<Cita> buscarParaActualizar(Long id);
     boolean existenProgramadasDeMedico(Long medicoId);
     boolean existenProgramadasDePaciente(Long pacienteId);
+    /** Si el médico tiene o tuvo una cita no cancelada con el paciente. */
+    boolean existeRelacionMedicoPaciente(Long medicoId, Long pacienteId);
     boolean medicoOcupado(Long medicoId, LocalDateTime fechaHora, Long excluirId);
     boolean pacienteOcupado(Long pacienteId, LocalDateTime fechaHora, Long excluirId);
     /** Citas con fechaHora en [desde, hasta), en orden cronológico. */
