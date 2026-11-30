@@ -15,6 +15,8 @@ class RegistroClinicoEntityMappingTest {
             assertEquals("text", RegistroClinicoEntity.class.getDeclaredField(campo)
                     .getAnnotation(Column.class).columnDefinition(), campo);
         }
+        assertTrue(RegistroClinicoEntity.class.isAnnotationPresent(org.hibernate.annotations.Immutable.class));
+        assertTrue(NotaAclaratoriaEntity.class.isAnnotationPresent(org.hibernate.annotations.Immutable.class));
         assertEquals("text", NotaAclaratoriaEntity.class.getDeclaredField("contenido")
                 .getAnnotation(Column.class).columnDefinition());
     }

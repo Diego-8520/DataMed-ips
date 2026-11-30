@@ -34,9 +34,11 @@ class RegistroClinicoTest {
         assertEquals("G43.9", registro(" g43.9 ", null).codigoCie10());
         assertEquals("J00", registro("j00", null).codigoCie10());
         assertEquals("A09.01", registro("A09.01", null).codigoCie10());
+        assertEquals("I10X", registro("i10x", null).codigoCie10());
+        assertEquals("K359", registro("K359", null).codigoCie10());
         assertNull(registro("  ", null).codigoCie10());
         ReglaNegocioException ex = assertThrows(ReglaNegocioException.class, () -> registro("XYZ", null));
-        assertEquals("Código CIE-10 inválido: XYZ (formato esperado A00, A00.0 o A00.00)", ex.getMessage());
+        assertEquals("Código CIE-10 inválido: XYZ (formato esperado A00, A000, A00X, A00.0 o A00.00)", ex.getMessage());
     }
 
     @Test

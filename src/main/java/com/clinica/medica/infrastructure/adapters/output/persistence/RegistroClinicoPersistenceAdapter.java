@@ -35,6 +35,9 @@ public class RegistroClinicoPersistenceAdapter implements RegistroClinicoReposit
 
     @Override
     public RegistroClinico guardar(RegistroClinico r) {
+        if (r.id() != null) {
+            throw new IllegalArgumentException("Los registros clínicos no se modifican; use una nota aclaratoria");
+        }
         RegistroClinicoEntity entity = new RegistroClinicoEntity(r.id(),
                 citaRepository.getReferenceById(r.citaId()),
                 pacienteRepository.getReferenceById(r.pacienteId()),

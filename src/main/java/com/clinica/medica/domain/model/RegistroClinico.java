@@ -23,7 +23,7 @@ public record RegistroClinico(
         LocalDateTime creadoEn,
         List<NotaAclaratoria> notas) {
 
-    private static final Pattern CIE10 = Pattern.compile("[A-Z][0-9]{2}([.][0-9]{1,2})?");
+    private static final Pattern CIE10 = Pattern.compile("[A-Z][0-9]{2}([0-9X]|[.][0-9]{1,2})?");
 
     public RegistroClinico {
         motivoConsulta = texto(motivoConsulta);
@@ -52,7 +52,7 @@ public record RegistroClinico(
         codigo = codigo.toUpperCase(Locale.ROOT);
         if (!CIE10.matcher(codigo).matches()) {
             throw new ReglaNegocioException(
-                    "Código CIE-10 inválido: " + codigo + " (formato esperado A00, A00.0 o A00.00)");
+                    "Código CIE-10 inválido: " + codigo + " (formato esperado A00, A000, A00X, A00.0 o A00.00)");
         }
         return codigo;
     }

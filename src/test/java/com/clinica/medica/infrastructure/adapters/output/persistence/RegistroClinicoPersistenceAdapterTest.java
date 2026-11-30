@@ -127,6 +127,13 @@ class RegistroClinicoPersistenceAdapterTest {
     }
 
     @Test
+    void guardarConIdExistenteSeRechazaParaNoSobrescribir() {
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> adapter.guardar(registro(7L, null)));
+        org.mockito.Mockito.verifyNoInteractions(repository);
+    }
+
+    @Test
     void existePorCitaDelega() {
         when(repository.existsByCita_Id(1L)).thenReturn(true);
         assertTrue(adapter.existePorCita(1L));

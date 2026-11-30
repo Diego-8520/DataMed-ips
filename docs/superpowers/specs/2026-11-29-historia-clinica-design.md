@@ -35,7 +35,7 @@ Signos vitales estructurados, catálogo CIE-10 completo, adjuntos/imágenes, fir
 ## Diseño
 
 ### Dominio
-- `RegistroClinico` record: `id, citaId, pacienteId, medicoId, fechaAtencion (fecha/hora de la cita), motivoConsulta, examenFisico?, diagnostico, codigoCie10?, tratamiento, observaciones?, creadoEn, notas (List<NotaAclaratoria>, copia inmutable)`. Recorta textos; CIE-10 en mayúsculas y validado con el formato `A00`, `A00.0` o `A00.00`.
+- `RegistroClinico` record: `id, citaId, pacienteId, medicoId, fechaAtencion (fecha/hora de la cita), motivoConsulta, examenFisico?, diagnostico, codigoCie10?, tratamiento, observaciones?, creadoEn, notas (List<NotaAclaratoria>, copia inmutable)`. Recorta textos; CIE-10 en mayúsculas y validado: acepta el formato con punto (`A00`, `A00.0`, `A00.00`) y el de 4 caracteres de las tablas RIPS/SISPRO (`A099`, `I10X`), guardado tal como se escribe.
 - `NotaAclaratoria` record: `id, medicoId, contenido, creadoEn`.
 
 ### Reglas (`HistoriaClinicaService`)
@@ -64,3 +64,9 @@ Límites de tamaño en el cuerpo (400): motivo, diagnóstico y tratamiento hasta
 
 ## Pruebas
 Dominio, servicio con reloj fijo (todas las reglas y permisos), adaptador, mapper, controller con autoridades reales, mapeo de restricción única. E2E contra la app local al final.
+
+## Ajustes y decisiones tras la revisión final
+- El CIE-10 acepta también el formato RIPS de 4 caracteres (`I10X`, `K359`), el que usan las tablas oficiales en Colombia.
+- Inmutabilidad reforzada en persistencia: las entidades son `@Immutable` (Hibernate ignora actualizaciones) y el adaptador rechaza guardar un registro con id existente.
+- **Decisión (no se cambia):** un paciente desactivado no puede consultar `/historia-clinica/mia`. Desactivar una ficha libera su vínculo con la cuenta (corrección del módulo de Pacientes para permitir re-registro), así que la cuenta ya no se asocia a esa historia. El paciente puede solicitar copia en la IPS y los médicos con relación siguen viéndola. Rehacer esto exigiría rediseñar el vínculo cuenta–ficha.
+- Pendientes menores conocidos: un médico sin relación distingue con 404/403 si un id existe (solo ids, sin contenido); `PATCH /citas/{id}/atender` puede cerrar una cita sin registro clínico; los registros pueden hacerse tiempo después de la cita (queda `creadoEn` como traza); sin índices explícitos en las nuevas claves foráneas.
