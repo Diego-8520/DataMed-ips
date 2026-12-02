@@ -9,7 +9,10 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @OpenAPIDefinition(
-        info = @Info(title = "API Médica", version = "v1"),
+        info = @Info(
+                title = "API DataMed IPS",
+                version = "v1",
+                description = "Documentación de la API para la gestión clínica médica y EPS."),
         security = @SecurityRequirement(name = "bearerAuth")
 )
 @SecurityScheme(
