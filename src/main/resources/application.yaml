@@ -39,7 +39,9 @@ spring:
 app:
   security:
     jwt:
-      secret: ${JWT_SECRET:changeme_default_jwt_secret_key_min_32_chars}
+      # Obligatorio y sin valor por defecto: la aplicación no arranca sin JWT_SECRET
+      # (mínimo 32 caracteres, o una clave Base64 de 256 bits o más).
+      secret: ${JWT_SECRET}
       expiration-ms: ${JWT_EXPIRATION_MS:86400000}
 
   cache:
