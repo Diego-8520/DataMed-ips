@@ -24,4 +24,28 @@ $env:REDIS_PASSWORD = "<contraseña de Redis Cloud>"
 # $env:MEDIAMED_IPS_SCHEDULER_MODE = "cron"
 # $env:MEDIAMED_IPS_CRON = "0 0 6 * * *"
 
+# --- Validación: no arrancar si falta una variable obligatoria ---
+# En PowerShell, asignar "" a $env:X elimina la variable, así que vacía = no definida.
+$obligatorias = @("JWT_SECRET", "DB_PASSWORD")
+# REDIS_PASSWORD solo es obligatoria con Redis Cloud (cuando REDIS_HOST no es localhost).
+if ($env:REDIS_HOST -ne "localhost") { $obligatorias += "REDIS_PASSWORD" }
+
+$faltantes = @()
+foreach ($nombre in $obligatorias) {
+    $valor = [Environment]::GetEnvironmentVariable($nombre)
+    if ([string]::IsNullOrEmpty($valor)) {
+        $faltantes += "$nombre (no definida)"
+    } elseif ($valor -match "^<.*>$" -or $valor -like "reemplace-*") {
+        $faltantes += "$nombre (todavía tiene el valor de ejemplo)"
+    }
+}
+if ($env:JWT_SECRET -and $env:JWT_SECRET.Length -lt 32) {
+    $faltantes += "JWT_SECRET (debe tener al menos 32 caracteres)"
+}
+if ($faltantes.Count -gt 0) {
+    Write-Host "Revise run.ps1. Variables con problemas:" -ForegroundColor Red
+    $faltantes | ForEach-Object { Write-Host "  - $_" -ForegroundColor Red }
+    exit 1
+}
+
 .\mvnw.cmd spring-boot:run
