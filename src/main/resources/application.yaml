@@ -6,11 +6,9 @@ spring:
     name: ${SPRING_APP_NAME:api-medica-backend}
 
   datasource:
-    # Por defecto apunta al PostgreSQL local de docker-compose.yml.
-    # Para Supabase u otro servidor, defina DB_URL, DB_USER y DB_PASSWORD.
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/datamed}
-    username: ${DB_USER:datamed}
-    password: ${DB_PASSWORD:datamed}
+    url: ${DB_URL:jdbc:postgresql://aws-1-us-west-2.pooler.supabase.com:5432/postgres?sslmode=require}
+    username: ${DB_USER:postgres.ajgynaknrqfxfclwdqcr}
+    password: ${DB_PASSWORD:changeme}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -23,11 +21,10 @@ spring:
 
   data:
     redis:
-      # Por defecto usa el Redis local de docker-compose.yml.
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
-      username: ${REDIS_USER:}
-      password: ${REDIS_PASSWORD:}
+      host: ${REDIS_HOST:rectified-downy-noise-61116.db.redis.io}
+      port: ${REDIS_PORT:14364}
+      username: ${REDIS_USER:default}
+      password: ${REDIS_PASSWORD:changeme}
 
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}

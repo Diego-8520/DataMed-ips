@@ -47,8 +47,8 @@ DataMed IPS es el backend centralizado para un sistema de gestión de centros m�
 - **Mensajería Asíncrona con AMQP (RabbitMQ):**
   - Eventos de dominio publicados al registrar usuarios, EPS, pacientes, médicos y citas, consumidos de forma asíncrona.
 - **Infraestructura y Documentación:**
-  - Persistencia en **PostgreSQL** (local con Docker o remota en Supabase).
-  - Caché distribuida en **Redis**.
+  - Persistencia remota en **PostgreSQL (Supabase)** vía Session Pooler.
+  - Caché distribuida en **Redis Cloud**.
   - Documentación interactiva con **OpenAPI 3 / Swagger UI** (soporte Bearer JWT).
   - Manejo global de excepciones (`GlobalExceptionHandler`).
 
@@ -93,7 +93,7 @@ src/main/java/com/clinica/medica/
 ## Características Principales
 
 1. **Autenticación Stateless con JWT:** Spring Security con firma y validación de tokens JWT; autorización por rol con `@PreAuthorize`.
-2. **Persistencia en PostgreSQL:** PostgreSQL local con Docker o remoto (por ejemplo Supabase) configurable por variables de entorno.
+2. **Persistencia en PostgreSQL (Supabase):** conexión remota por Session Pooler con SSL obligatorio; configurable por variables de entorno.
 3. **Caché con Redis:** el catálogo de EPS (`GET /api/v1/eps`) se cachea en el adaptador de persistencia (`@Cacheable`) y se invalida en cada escritura (`@CacheEvict`). TTL configurable con `REDIS_TTL_MS`.
 4. **Jobs programados:** ver [Tareas Programadas](#tareas-programadas-jobs-y-cronservices).
 5. **Colas AMQP con RabbitMQ:** ver [Mensajería con RabbitMQ](#mensajería-con-rabbitmq-amqp).
@@ -148,7 +148,8 @@ La consola de administración de RabbitMQ queda en `http://localhost:15672` (usu
 ### Prerrequisitos
 
 - Java 17 o superior.
-- Docker (para PostgreSQL, Redis y RabbitMQ locales) o acceso a esos servicios en la nube.
+- Acceso a Supabase y Redis Cloud (las contraseñas se pasan por variables de entorno).
+- RabbitMQ en `localhost:5672` (por ejemplo con Docker, ver paso 2).
 - Git.
 
 ### 1. Clonar el repositorio
@@ -158,24 +159,26 @@ git clone https://github.com/Diego-8520/DataMed-ips.git
 cd DataMed-ips
 ```
 
-### 2. Levantar la infraestructura
+### 2. Levantar RabbitMQ
 
 ```bash
-docker compose up -d
+docker compose up -d rabbitmq
 ```
 
-Levanta PostgreSQL (`localhost:5432`, base `datamed`), Redis (`localhost:6379`) y RabbitMQ (`localhost:5672`). Son los valores por defecto de `application.yaml`, así que no hace falta configurarlos.
+Por defecto la aplicación usa Supabase (PostgreSQL) y Redis Cloud, y RabbitMQ en `localhost`.
+
+**Opcional, todo local:** `docker compose up -d` también levanta PostgreSQL (`localhost:5432`, base/usuario/contraseña `datamed`) y Redis (`localhost:6379`). Para usarlos, define `DB_URL=jdbc:postgresql://localhost:5432/datamed`, `DB_USER=datamed`, `DB_PASSWORD=datamed`, `REDIS_HOST=localhost`, `REDIS_PORT=6379`, `REDIS_USER=` y `REDIS_PASSWORD=`.
 
 ### 3. Configurar variables de entorno
 
-La única variable obligatoria es `JWT_SECRET` (mínimo 32 caracteres); sin ella la aplicación no arranca. Las credenciales nunca se guardan en el repositorio.
+`JWT_SECRET` es obligatoria (mínimo 32 caracteres): sin ella la aplicación no arranca. Las contraseñas (`DB_PASSWORD`, `REDIS_PASSWORD`) nunca se guardan en el repositorio.
 
 | Variable | Por defecto | Uso |
 |---|---|---|
 | `JWT_SECRET` | *(ninguno, obligatoria)* | Clave de firma de los JWT |
 | `JWT_EXPIRATION_MS` | `86400000` | Vigencia del token (24 h) |
-| `DB_URL` / `DB_USER` / `DB_PASSWORD` | PostgreSQL local de Docker | Base de datos (p. ej. Supabase) |
-| `REDIS_HOST` / `REDIS_PORT` / `REDIS_USER` / `REDIS_PASSWORD` | Redis local de Docker | Caché |
+| `DB_URL` / `DB_USER` / `DB_PASSWORD` | Supabase (contraseña sin valor real) | Base de datos |
+| `REDIS_HOST` / `REDIS_PORT` / `REDIS_USER` / `REDIS_PASSWORD` | Redis Cloud (contraseña sin valor real) | Caché |
 | `REDIS_TTL_MS` | `900000` | Vigencia de la caché (15 min) |
 | `RABBITMQ_HOST` / `RABBITMQ_PORT` / `RABBITMQ_USERNAME` / `RABBITMQ_PASSWORD` | `localhost` / `5672` / `guest` / `guest` | Broker AMQP |
 | `MEDIAMED_IPS_SCHEDULER_MODE` / `MEDIAMED_IPS_CRON` | `cron` / `0 0 6 * * *` | Tareas programadas |

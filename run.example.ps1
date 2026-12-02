@@ -6,14 +6,18 @@
 # Obligatorio: clave para firmar los JWT (mínimo 32 caracteres).
 $env:JWT_SECRET = "reemplace-por-una-clave-larga-y-aleatoria-de-32+"
 
-# Opcional: sin estas variables se usan los servicios locales de docker-compose.yml.
-# $env:DB_URL = "jdbc:postgresql://<host>:5432/postgres?sslmode=require"
-# $env:DB_USER = "<usuario>"
-# $env:DB_PASSWORD = "<contraseña>"
-# $env:REDIS_HOST = "<host>"
-# $env:REDIS_PORT = "<puerto>"
-# $env:REDIS_USER = "default"
-# $env:REDIS_PASSWORD = "<contraseña>"
+# Contraseñas de Supabase y Redis Cloud (el host y el usuario ya vienen en application.yaml).
+$env:DB_PASSWORD = "<contraseña de Supabase>"
+$env:REDIS_PASSWORD = "<contraseña de Redis Cloud>"
+
+# Opcional: para usar PostgreSQL y Redis locales de docker-compose.yml en su lugar.
+# $env:DB_URL = "jdbc:postgresql://localhost:5432/datamed"
+# $env:DB_USER = "datamed"
+# $env:DB_PASSWORD = "datamed"
+# $env:REDIS_HOST = "localhost"
+# $env:REDIS_PORT = "6379"
+# $env:REDIS_USER = ""
+# $env:REDIS_PASSWORD = ""
 # $env:RABBITMQ_HOST = "localhost"
 
 # Tareas programadas: cron (por defecto), fixed-delay o fixed-rate.
