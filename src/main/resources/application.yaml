@@ -6,9 +6,11 @@ spring:
     name: ${SPRING_APP_NAME:api-medica-backend}
 
   datasource:
-    url: ${DB_URL:jdbc:postgresql://aws-1-us-west-2.pooler.supabase.com:5432/postgres?sslmode=require}
-    username: ${DB_USER:postgres.ajgynaknrqfxfclwdqcr}
-    password: ${DB_PASSWORD:changeme}
+    # Por defecto apunta al PostgreSQL local de docker-compose.yml.
+    # Para Supabase u otro servidor, defina DB_URL, DB_USER y DB_PASSWORD.
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/datamed}
+    username: ${DB_USER:datamed}
+    password: ${DB_PASSWORD:datamed}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -21,10 +23,11 @@ spring:
 
   data:
     redis:
-      host: ${REDIS_HOST:rectified-downy-noise-61116.db.redis.io}
-      port: ${REDIS_PORT:14364}
-      username: ${REDIS_USER:default}
-      password: ${REDIS_PASSWORD:changeme}
+      # Por defecto usa el Redis local de docker-compose.yml.
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      username: ${REDIS_USER:}
+      password: ${REDIS_PASSWORD:}
 
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
@@ -39,7 +42,9 @@ spring:
 app:
   security:
     jwt:
-      secret: ${JWT_SECRET:changeme_default_jwt_secret_key_min_32_chars}
+      # Obligatorio y sin valor por defecto: la aplicación no arranca sin JWT_SECRET
+      # (mínimo 32 caracteres, o una clave Base64 de 256 bits o más).
+      secret: ${JWT_SECRET}
       expiration-ms: ${JWT_EXPIRATION_MS:86400000}
 
   cache:

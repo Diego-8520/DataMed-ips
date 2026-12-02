@@ -1,0 +1,27 @@
+# Servicios de infraestructura para ejecutar DataMed IPS en local.
+# Uso: docker compose up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: datamed
+      POSTGRES_USER: datamed
+      POSTGRES_PASSWORD: datamed
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    ports:
+      - "5672:5672"   # AMQP
+      - "15672:15672" # Consola web (guest / guest)
+
+volumes:
+  postgres-data:

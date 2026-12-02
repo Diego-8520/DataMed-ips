@@ -8,11 +8,11 @@
         <version>4.1.1</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>com.example</groupId>
-    <artifactId>RegistroAcademico</artifactId>
+    <groupId>com.clinica</groupId>
+    <artifactId>datamed-ips</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>RegistroAcademico</name>
-    <description>RegistroAcademico</description>
+    <name>DataMed IPS</name>
+    <description>API RESTful de gestión clínica para una IPS (arquitectura hexagonal)</description>
     <url/>
     <licenses>
         <license/>

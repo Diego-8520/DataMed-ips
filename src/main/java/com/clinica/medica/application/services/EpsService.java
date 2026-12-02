@@ -6,8 +6,6 @@ import com.clinica.medica.application.model.RegistroCreadoEvento;
 import com.clinica.medica.application.ports.input.EpsUseCase;
 import com.clinica.medica.application.ports.output.EventoRegistroPuerto;
 import com.clinica.medica.application.ports.output.EpsRepositoryPort;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -24,7 +22,6 @@ public class EpsService implements EpsUseCase {
     }
 
     @Override
-    @CacheEvict(value = "eps_cache", allEntries = true)
     public Eps crear(Eps eps) {
         Eps creada = repository.guardar(new Eps(null, eps.nit(), eps.nombre(), true));
         eventoRegistroPuerto.publicar(new RegistroCreadoEvento(
@@ -37,7 +34,6 @@ public class EpsService implements EpsUseCase {
     }
 
     @Override
-    @Cacheable("eps_cache")
     public List<Eps> listarActivas() {
         return repository.listarActivas();
     }
@@ -49,14 +45,12 @@ public class EpsService implements EpsUseCase {
     }
 
     @Override
-    @CacheEvict(value = "eps_cache", allEntries = true)
     public Eps actualizar(Long id, Eps eps) {
         obtener(id);
         return repository.guardar(new Eps(id, eps.nit(), eps.nombre(), true));
     }
 
     @Override
-    @CacheEvict(value = "eps_cache", allEntries = true)
     public void eliminar(Long id) {
         Eps actual = obtener(id);
         repository.guardar(new Eps(actual.id(), actual.nit(), actual.nombre(), false));

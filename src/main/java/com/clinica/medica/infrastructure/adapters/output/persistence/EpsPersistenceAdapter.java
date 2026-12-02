@@ -3,6 +3,9 @@ package com.clinica.medica.infrastructure.adapters.output.persistence;
 import com.clinica.medica.domain.model.Eps;
 import com.clinica.medica.application.ports.output.EpsRepositoryPort;
 import com.clinica.medica.infrastructure.adapters.output.persistence.entities.EpsEntity;
+import com.clinica.medica.infrastructure.config.RedisConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Optional;
@@ -16,11 +19,13 @@ public class EpsPersistenceAdapter implements EpsRepositoryPort {
     }
 
     @Override
+    @CacheEvict(value = RedisConfig.EPS_CACHE, allEntries = true)
     public Eps guardar(Eps eps) {
         return toDomain(repository.save(toEntity(eps)));
     }
 
     @Override
+    @Cacheable(RedisConfig.EPS_CACHE)
     public List<Eps> listarActivas() {
         return repository.findAllByActivoTrue().stream().map(this::toDomain).toList();
     }
